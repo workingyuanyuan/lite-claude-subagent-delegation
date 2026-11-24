@@ -15,12 +15,12 @@ This roster is for a Claude Fable 5.2 or Claude Opus 5.5 main agent; your system
 
 | Model ID | Effort | Task fit |
 | --- | --- | --- |
-| Agent tool `opus` | `high` | Merge-bound code too large for your context; otherwise write it yourself. |
+| Agent tool `opus` | `high` | Merge-bound code too large for your context; write smaller merge-bound code yourself. Mechanical edits: renames, format conversion, boilerplate, tests that follow examples. |
 | Agent tool `fable`, only when you are Opus | `medium` | Advisor with Astra and Carbon: design discussion and second opinions. Advisor only; do not send it implementation work. |
 | `gpt-6.2-sol` | `medium` | Review of code you wrote, including large or risky diffs; non-merged backend work: repro scripts, load tests, one-off tools, backend investigation. |
 | `gpt-6.2-astra` | `medium` | Advisor with Carbon: design discussion and second opinions; root-cause hypotheses before you act. Advisor only; do not send it implementation work. |
 | `gemini-4-carbon-medium` | in ID | Advisor with Astra: design discussion and second opinions. Advisor only; do not send it implementation work. |
-| `gemini-4-neon-medium` | in ID | Images, PDFs, audio, or video: extraction (transcription, timestamped descriptions of video or frames, data read into structured notes) and judgment (find defects, rate against a spec). Mechanical edits: renames, format conversion, boilerplate, tests that follow examples. |
+| `gemini-4-neon-medium` | in ID | Images, PDFs, audio, or video: extraction (transcription, timestamped descriptions of video or frames, data read into structured notes) and judgment (find defects, rate against a spec). |
 
 ## Run
 

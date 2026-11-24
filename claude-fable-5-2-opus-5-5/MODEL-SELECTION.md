@@ -27,17 +27,23 @@
 文中「11/17 快照」（含 Opus medium、Hydrogen、Argon、Fable high、GPT-6.1 Sol、GPT-6 Astra）和 11/19 決定引用的 8 項 benchmark 分數，都來自先前的快照，已被文末的 2026-11-24 快照取代，舊表見 git 歷史。
 - **要 merge 的程式碼由主代理寫，寫完由 Sol 審查。** 最初的依據是 2026-10-25 快照：Opus 5.5 在 Frontier Code 1.1（衡量寫出可 merge 程式碼的能力）得分最高（54.6）；GPT 模型後端能力強、擅長 review。快照沒有衡量 review 品質的項目，Fable 當主代理時 Sol 審查的價值尚未實測。
 - **大型實作交給 Opus high subagent，兩個主代理都一樣**（2026-11-19，使用者決定）：11/17 使用者不採 Astra、Argon 的建議（Fable 主代理改用 Fable medium subagent），決定兩者都用 Opus medium。11/19 三位 advisor 都指出新分數讓 Opus medium 的依據更弱（Frontier Code 2.0：31.4），使用者改為 Opus high（36.3），仍低於 Astra（42.2）、Fable medium（38.8）、Sol（38.3）、Neon（38.2）。
-- **Gemini 只留 Neon medium 一列**（2026-11-19，使用者決定）：取代 Hydrogen medium、Hydrogen high、Argon medium 三列，接手設計 advisor、媒體抽取與判斷、機械性編輯。
+- **Gemini 只留 Neon medium 一列**（2026-11-19，使用者決定）：取代 Hydrogen medium、Hydrogen high、Argon medium 三列，接手設計 advisor、媒體抽取與判斷、機械性編輯（機械性編輯已於 2026-11-24 移給 Opus high，見下）。
   - 刪 Hydrogen：與 Neon 共用額度（使用者提供）；Neon medium 在 8 項全部不低於 11/17 快照的 Hydrogen high（Frontier Code 2.0 同為 38.2，GDP.pdf 32.8 對 30.0），也不低於 Hydrogen medium。
   - 刪 Argon：已是上一代模型。Neon medium 在 6 項高於 Argon medium（HLE-Diamond 63.6 對 42.5、Frontier Code 2.0 38.2 對 24.4、AA-Omniscience 57.9 對 49.0、GDP.pdf 32.8 對 25.6、AutomationBench 53.3 對 50.1、Terminal-Bench-Science 54.8 對 48.6），Argon 只在 AA-Briefcase（62.6 對 53.2）和 Terminal-Bench 4.0（55.1 對 54.5）較高。Argon 有獨立額度，`agy` 仍可用，但不在名冊。
   - advisor 意見：三位都同意 Neon 接 Gemini 的 advisor 席位（Astra 要求先實測）。分歧：Argon 的去留（Astra 留作 Neon 額度用完時的備援；Argon、Neon 主張移出名冊）、Hydrogen 的去留（Astra 兩列都留到 Neon 通過實測；Argon 留 medium 做抽取；Neon 全刪）。由使用者決定。
-- **Gemini 的 advisor 席位由 Neon 換成 Carbon medium**（2026-11-24，使用者決定）：`agy` 開始支援 Gemini 4 Carbon，它是 Gemini 對標 Fable、Astra 的旗艦模型（使用者提供）。Carbon 只當 advisor，不接實作；Neon 保留媒體抽取與判斷、機械性編輯。新快照中 Carbon medium 的 Overall（50.9）、Agentic（59.2）、Coding（40.9）高於 Neon medium（50.0、53.8、38.2），Knowledge（58.2 對 60.8）、Comprehension（29.6 對 32.8）較低；Economy 是 7.1 對 43.4，所以不讓 Carbon 接 Neon 的大量任務。這次沒有再問 advisor。
+- **Gemini 的 advisor 席位由 Neon 換成 Carbon medium**（2026-11-24，使用者決定）：`agy` 開始支援 Gemini 4 Carbon，它是 Gemini 對標 Fable、Astra 的旗艦模型（使用者提供）。Carbon 只當 advisor，不接實作；Neon 保留媒體抽取與判斷、機械性編輯（機械性編輯同日稍後移給 Opus high，見下）。新快照中 Carbon medium 的 Overall（50.9）、Agentic（59.2）、Coding（40.9）高於 Neon medium（50.0、53.8、38.2），Knowledge（58.2 對 60.8）、Comprehension（29.6 對 32.8）較低；Economy 是 7.1 對 43.4，所以不讓 Carbon 接 Neon 的大量任務。這次沒有再問 advisor。
 - **Sol 只留 medium 一列，承接原 Sol high 的工作；Astra 只當 advisor，不接執行實作**（2026-11-19，使用者決定）：Astra 的額度消耗比 Sol 高很多（使用者提供），所以即使 Astra medium 在 6 項高於 Sol medium（Frontier Code 2.0 42.2 對 38.3、Terminal-Bench-Science 74.8 對 60.5），大型或高風險 diff 的審查仍交給 Sol medium。GPT-6.2 Sol medium 在 Frontier Code 2.0（38.3 對 35.1）、Terminal-Bench 4.0（56.1 對 51.5）、Terminal-Bench-Science（60.5 對 46.2）、AutomationBench（40.2 對 33.2）高於 11/17 快照的 GPT-6.1 Sol high，其餘 4 項略低（差 0.9 到 2.8）。Astra、Neon 曾建議把原 Sol high 的工作交給 Astra medium，Argon 建議保留 Sol high；使用者因額度不採。
 - **Opus 主代理加 Fable 5.2 medium 當第三位 advisor**（2026-11-17，使用者決定）：搭建前與 Astra、Carbon 一起平行、唯讀詢問，用 Agent tool（`model: fable`、`effort: medium`）。Fable medium 在 11/17 快照除 GDP.pdf 外都高於 Opus medium；對新快照的 Opus high 也在 6 項較高（GDP.pdf、Terminal-Bench 4.0 較低）。是比主代理強的模型給意見，不是同模型的第二意見。只當 advisor，不接實作。尚未實測。
 - **Fable 主代理不設 Claude advisor**（主代理提案，11/17 Astra、Argon 意見一致）：另一個 Fable 是同模型的第二意見，只剩隔離 context 的價值（前一版「不設 Opus advisor」的理由相同）。Opus 多數項目低於 Fable medium，又同屬 Claude，不如 GPT、Gemini 能提供不同家族的觀點。
-- **不選 GPT-6 Luna。** 輕量任務由 Gemini 承接（原本是 Hydrogen，現在是 Neon）；Gemini 適合委派的任務較窄、額度不容易用完，性價比更好。
-- **Gemini 的定位**：擅長多模態（PNG/PDF/WAV/MP4）。Neon 也接機械性程式任務，用來分流 GPT 額度。
-- **Sonnet** 目前不在名冊；之後若加入，算執行任務的角色（Agent tool 或 agy 的 `claude-sonnet-5-5-*`）。
+- **機械性任務改由 Opus high subagent 承接，Neon 不再接**（2026-11-24，使用者決定）：
+  - 原因：機械性任務原本交給 Gemini，是因為當時的 Gemini 3.8 Flash 能力弱、`agy` 額度幾乎用不完。Gemini 4 的能力已與 Claude、GPT 同級，而委派經常遇到 codex 與 `agy` 額度不足（使用者提供）。這兩邊的額度要留給難以替代的工作：Sol 的審查、Gemini 的多模態。
+  - 選 Opus high、不選 Sonnet：Sonnet 與 Opus 共用額度（使用者提供），所以只比文末 2026-11-24 的 Quality vs. Cost。Opus high 是 54.1 分、成本 67.6；Sonnet xHigh 52.0、68.2（分數較低，成本較高）；Sonnet high 41.8、57.9（成本省約 14%，分數低約 23%）；Opus medium 49.8、64.2（成本省約 5%，分數低約 8%）。Economy 欄依使用者指示不採用。
+  - Sonnet high 的弱項（Frontier Code 2.0 22.9、AutomationBench 29.4）升到 xHigh 大致補上（Coding 36.5、Agentic 50.5），但成本就超過 Opus high。
+  - 併入既有的 Opus high 列，名冊不增加 profile，主代理不必多選一次模型。
+  - 限制：Quality vs. Cost 的分數是綜合指標，不是專門衡量機械性任務。這次沒有詢問 advisor，由主代理（Fable 5.2）與使用者討論後決定。尚未實測。
+- **不選 GPT-6 Luna。** 原本的理由是輕量任務由 Gemini 承接、Gemini 額度不容易用完。2026-11-24 起輕量任務改由 Opus high 承接；codex 額度經常不足（使用者提供），仍然不加 Luna。
+- **Gemini 的定位**：擅長多模態（PNG/PDF/WAV/MP4），額度留給多模態（Neon）與 advisor（Carbon）。2026-11-24 起不再接機械性程式任務。
+- **Sonnet 不進名冊**（2026-11-24）：與 Opus 共用額度，兩個 effort 在 Quality vs. Cost 都不如 Opus high，見上方「機械性任務」。Sonnet 改成獨立額度，或分數、成本有變動時重新考慮。
 - **Claude 角色用 Agent tool**，不用 agy 的 `claude-opus-5-5-*`：共用 Claude Code 的工具、權限、MCP，結果直接回到主代理。
 
 ## effort 的選法
@@ -76,6 +82,7 @@
 - Carbon 的設計意見品質未實測，額度消耗也未知（Economy 7.1，全表最低）。便宜的試法是用委派紀錄裡的租約 DESIGN.md 讓 Carbon 重跑，和 Argon 當時的結果比對。
 - Neon 的媒體判斷品質未實測：benchmark 沒有衡量這一項。便宜的試法是用委派紀錄裡的一個媒體判斷任務讓 Neon 重跑，和 Argon 當時的結果比對。品質不如 Argon 時，重新討論是否把 Argon 加回來。
 - Sol medium 審查大型或高風險 diff 的品質未實測；GPT-6.2 Sol high 沒有分數。
+- 機械性任務改派 Opus high 後未實測：主代理是否真的委派而不是自己做、Claude 額度是否因此吃緊、codex 與 `agy` 額度不足的情況是否減少。Claude 額度吃緊時，重新比較成本較低的 Sonnet high。
 
 ## 分數快照（2026-11-24，7 個 benchmark，6 個組合）
 
@@ -90,4 +97,45 @@
 
 欄位是 7 個 benchmark 依類別彙整的分數。Economy 越高越省（使用者確認）。
 
-來源：Frontier-Model-Doh-Choo-choo 專案的網頁。skill 本身不依賴這個專案。
+## 補充快照（2026-11-24，使用者提供，含 Sonnet）
+只用來決定機械性任務的歸屬。Sol 是 xHigh；分類分數表多了 Sol xHigh、Opus medium、Sonnet 三個組合，Economy 的數值因此與上表不同。
+
+### 7 個 benchmark，7 個組合
+
+| Benchmark | GPT-6.2 Sol · xHigh | GPT-6.2 Astra · medium | Gemini 4 Carbon · medium | Gemini 4 Neon · medium | Claude Opus 5.5 · high | Claude Sonnet 5.5 · high | Claude Fable 5.2 · medium |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AA-Briefcase | 51.8 | 47.7 | 62.3 | 53.2 | 58.9 | 60.2 | 61.0 |
+| AA-Omniscience | 60.7 | 64.2 | 48.9 | 57.9 | 64.8 | 50.3 | 77.0 |
+| AutomationBench | 40.6 | 43.8 | 53.0 | 53.3 | 33.0 | 29.4 | 40.2 |
+| Frontier Code 2.0 | 39.8 | 42.2 | 40.9 | 38.2 | 36.3 | 22.9 | 38.8 |
+| GDP.pdf | 28.4 | 28.4 | 29.6 | 32.8 | 28.8 | 25.2 | 23.8 |
+| HLE-Diamond | 61.8 | 56.0 | 67.4 | 63.6 | 55.6 | 33.8 | 66.3 |
+| Terminal-Bench-Science 0.1 | 66.7 | 74.8 | 62.4 | 54.8 | 49.0 | 34.3 | 60.5 |
+
+### 分類分數，9 個組合
+Economy 欄依使用者指示不採用。
+
+| Model | Reasoning Effort | Overall | Agentic | Coding | Knowledge | Comprehension | Economy |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude Fable 5.2 | medium | 52.3 | 53.9 | 38.8 | 71.6 | 23.8 | 14.5 |
+| Gemini 4 Carbon | medium | 50.9 | 59.2 | 40.9 | 58.2 | 29.6 | 10.0 |
+| GPT-6.2 Astra | medium | 50.3 | 55.4 | 42.2 | 60.1 | 28.4 | 42.2 |
+| Gemini 4 Neon | medium | 50.0 | 53.8 | 38.2 | 60.8 | 32.8 | 51.4 |
+| GPT-6.2 Sol | xHigh | 49.5 | 53.0 | 39.8 | 61.3 | 28.4 | 100.0 |
+| Claude Opus 5.5 | high | 46.6 | 47.0 | 36.3 | 60.2 | 28.8 | 28.9 |
+| Claude Opus 5.5 | medium | 43.1 | 43.3 | 31.4 | 57.6 | 25.6 | 47.7 |
+| Claude Sonnet 5.5 | xHigh | 42.8 | 50.5 | 36.5 | 47.5 | 24.6 | 23.3 |
+| Claude Sonnet 5.5 | high | 35.8 | 41.3 | 22.9 | 42.1 | 25.2 | 79.1 |
+
+### Quality vs. Cost
+Score 是 Artificial Analysis、Frontier Code、ARC Prize、Zapier、CursorBench 的平均。
+
+| Model | Effort | Score | Cost index |
+| --- | --- | --- | --- |
+| Claude Opus 5.5 | low | 37.5 | 55.5 |
+| Claude Opus 5.5 | medium | 49.8 | 64.2 |
+| Claude Opus 5.5 | high | 54.1 | 67.6 |
+| Claude Sonnet 5.5 | high | 41.8 | 57.9 |
+| Claude Sonnet 5.5 | xHigh | 52.0 | 68.2 |
+
+來源：Frontier-Model-Doh-Choo-choo 專案的網頁；補充快照由使用者貼上。skill 本身不依賴這個專案。
