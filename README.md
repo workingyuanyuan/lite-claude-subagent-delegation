@@ -65,11 +65,11 @@ Before delivering a design or merge-bound code, and whenever delegating would sa
 | `gpt-6.2-sol` | `medium` | 主代理寫完後的 code review，含大型或高風險 diff；不 merge 的後端工作 |
 | `gpt-6.2-astra` | `medium` | 搭建前的設計討論與第二意見；動手前的根因假設；不接實作 |
 | `gemini-4-carbon-medium` | ID 內 | 搭建前與 Astra 並行的設計意見；不接實作 |
-| `gemini-4-neon-medium` | ID 內 | 圖片、PDF、影音的抽取與判斷 |
+| `gemini-4-neon-medium` | ID 內 | 必須隨時間聽或看的影音：抽取與判斷 |
 
 新專案、新功能或改版開始搭建前，主代理會平行、唯讀地詢問所有 advisor，把採納點與分歧呈報使用者，分歧由使用者決定後才動工。
 
-寫檔委派直接執行；只讀委派可平行，寫檔委派期間主代理不改同一工作目錄，平行寫檔用 git worktree。每次委派的 brief 與輸出存於 `~/.local/state/delegation-log/<專案>/`。委派結果一律視為未驗證，主代理負責最終驗收與整合。
+寫檔委派直接執行；只讀委派可平行，寫檔委派期間主代理不改同一工作目錄，平行寫檔用 git worktree。每次委派的 brief 與輸出存於 `~/.local/state/delegation-log/<專案>/`（專案是 git 根目錄的名稱），採納與驗收結果記在同一資料夾的 `outcomes.md`。批次委派先試跑一份，遇到額度錯誤就停送。委派結果一律視為未驗證，主代理負責最終驗收與整合。
 
 ## 授權
 

@@ -42,7 +42,7 @@
   - 併入既有的 Opus high 列，名冊不增加 profile，主代理不必多選一次模型。
   - 限制：Quality vs. Cost 的分數是綜合指標，不是專門衡量機械性任務。這次沒有詢問 advisor，由主代理（Fable 5.2）與使用者討論後決定。尚未實測。
 - **不選 GPT-6 Luna。** 原本的理由是輕量任務由 Gemini 承接、Gemini 額度不容易用完。2026-11-24 起輕量任務改由 Opus high 承接；codex 額度經常不足（使用者提供），仍然不加 Luna。
-- **Gemini 的定位**：擅長多模態（PNG/PDF/WAV/MP4），額度留給多模態（Neon）與 advisor（Carbon）。2026-11-24 起不再接機械性程式任務。
+- **Gemini 的定位**：擅長多模態（PNG/PDF/WAV/MP4），額度留給多模態（Neon）與 advisor（Carbon）。2026-11-24 起不再接機械性程式任務。2026-11-29 起 Neon 只接必須隨時間聽或看的影音，見「委派紀錄回顧」。
 - **Sonnet 不進名冊**（2026-11-24）：與 Opus 共用額度，兩個 effort 在 Quality vs. Cost 都不如 Opus high，見上方「機械性任務」。Sonnet 改成獨立額度，或分數、成本有變動時重新考慮。
 - **Claude 角色用 Agent tool**，不用 agy 的 `claude-opus-5-5-*`：共用 Claude Code 的工具、權限、MCP，結果直接回到主代理。
 
@@ -54,7 +54,7 @@
 ## 委派規則的決定
 - 驗證成本接近自己做的成本 → 不委派（已和使用者確認）。
 - 委派結果一律視為未驗證的意見。前例：Gemini 曾在要求有證據支撐的報告中捏造模型、分數和日期。
-- 若發現每次都需要主代理完整驗證、實際品質沒提升，要重新和使用者討論委派規則。紀錄在 `~/.local/state/delegation-log/<專案>/`，可回頭檢視。
+- 若發現每次都需要主代理完整驗證、實際品質沒提升，要重新和使用者討論委派規則。紀錄在 `~/.local/state/delegation-log/<專案>/`，可回頭檢視；2026-11-29 起同一資料夾的 `outcomes.md` 記每次委派的採納與驗收結果。
 - 紀錄不放 `~/.claude/` 底下，避免寫入設定目錄時跳權限提示。
 - **結果不足時的處理順序**（2026-11-10，參考 claude.dev〈Which Claude model should you build with?〉）：先確認 worker 能自己跑驗收（測試、build、腳本），再釐清 brief 或升 effort；缺的是知識或能力時改派較強的模型，因為升 effort 補不了這些。brief 的 acceptance check 也因此要求是 worker 能自己執行的檢查。2026-11-19 起拿掉升 effort 和改派較強模型這兩步（見「effort 的選法」）：名冊每個模型只剩一個 effort，Astra 不接實作，剩下的處理是釐清 brief 或由主代理接手。
 - **多模態預設 Hydrogen，Argon 只做判斷**（2026-11-14）：回顧紀錄，Gemini 共 45 次呼叫（Argon 24、Flash 21、Hydrogen 0）。多數 Argon 是視覺／音訊審查，符合原表；但 radar-repro 影片逆向分析（逐段輸出 storyboard JSON，屬擷取）連派 5 次 Argon。原因是 Argon 列「Review or opinions」範圍太寬，Hydrogen 列只寫「Multimodal extraction」沒有例子。→ Hydrogen 列寫明是媒體任務的預設，並列出轉錄、影片／影格時間軸描述、從圖片或 PDF 讀資料；Argon 列改成「對媒體做判斷」，並接手 Hydrogen 失敗的媒體任務。2026-11-19 起兩者都由 Neon 一列承接，抽取與判斷不再需要選模型，Neon 列仍保留這些例子。
@@ -76,13 +76,38 @@
 ## 實測紀錄（2026-11-19，agy 1.5.12、codex-cli 0.170.0）
 - **同一份名冊修改 brief 平行問 Astra、Argon、Neon**（Fable 5.2 主代理）：三份都正常完成。Neon 引用的分數逐項核對正確，建議的完整度與 Argon 相當；Neon 沒有先查 `agy` 的模型 ID（brief 也沒有給）。只有這一次樣本。
 
+## 委派紀錄回顧（2026-11-29）
+範圍：`~/.local/state/delegation-log/` 內 28 個專案，10/25 到 11/29，880 份 brief、847 份輸出。由主代理（Fable 5.2）統計並抽讀，使用者同意後修改 skill。沒有問 advisor；修改後請 Sol 審查用字，但 codex 額度用盡沒有結果，用字只經主代理自己檢查。
+- **用量**：docs-sites 佔輸出的 56%，Frontier-Model-Doh-Choo-choo 佔 17%。Neon 362 份（43%），多數是批次扇出（三語翻譯分批、影片分段轉錄）；Sol 178、Astra 74、Argon 64、Hydrogen 58、Opus 30、Carbon 12、Fable 5。
+- **失敗**：727 份正常（86%）。`agy` 429 共 50 份，全是 Neon（11/22 34 份、11/28 15 份）；codex 額度用盡 13 份（Sol 9、Astra 4，11/21 到 11/22 佔 10 份），輸出是 0 位元組，錯誤訊息只在終端輸出。11/22 同一批翻譯在第一次 429 之後仍送完整批。→ skill 加入：批次先跑一份並檢查，遇到第一個額度錯誤就停送；codex 的空輸出視為失敗。
+- **Sol 審查**：169 份非空輸出只有 7 份「無發現」，85 份有嚴重度標記（P1 共 20 個）。抽讀的兩份 P1（local-tts 的 chunked 解析卡住 GPU 佇列、nte-wiki 索引超過字數上限）都具體、可重現。57 份（34%）開頭是工具失敗聲明，最常見的是 read-only sandbox 沒有可寫的暫存目錄、pytest 跑不起來，從 10/26 持續到 11/28。→ skill 加入：審查前主代理自己跑測試，把結果寫進 brief。沒選「讓審查者在一次性 worktree 用 `workspace-write`」：每次審查多一個 worktree，而且審查者要的是讀 diff，不是重跑測試。
+- **依來源寫作加逐條查核不進名冊**（使用者決定）：11/24 之後 Opus 的主要工作是依主代理提供的逐字稿和資料寫內容，再由 Sol 逐條對照來源、Opus 修正。Sol 在 11/28 一輪判 198 條中 18 條錯（9%），11/29 兩輪標記 21% 和 12%。主代理曾提議把這項寫進 Opus 列並在 Sol 列加上查核；使用者不採：這條任務太窄，而且讓名冊的一列依賴另一個模型。
+- **Advisor**：11/15 之後 53 輪中 50 輪至少問兩位；11/24 之後 14 輪中 12 輪是 Astra 加 Carbon。Carbon 12 次都成功，沒有遇到額度錯誤。抽讀 local-tts 同一份設計：Carbon 找到 stdout 管線沒有排空會死鎖、brief 的 torch 版本與 `pyproject.toml` 不符，Astra 著重整體期限和輸入驗證，兩者互補。
+- **名冊外的模型**：Hydrogen high 在 11/19 移出名冊後仍用到 11/28（Frontier 的每日 discovery 和 spot-check；11/28 docs-sites 用 Hydrogen high 加 Argon medium 成對轉錄同一張圖，共 43 次）。原因（使用者提供）：這些 session 沒有重開，讀的還是舊版 skill。skill 不需要為此加規則；改名冊後要重開長時間執行的 session。
+- **紀錄本身**：
+  - 6 個專案的紀錄分成兩個資料夾（`docs-sites/` 和 `-home-yyuan-Projects-docs-sites/`），因為 `<project-dir-name>` 有兩種讀法。→ 改成 git 根目錄的 basename，不在 repo 內時用工作目錄的 basename。
+  - Opus 有 93 份 brief、30 份輸出：Agent tool 的結果直接回到主代理，多數沒有存檔。→ 要求 worker 自己把報告寫到 `<out>`，主代理不必重抄。
+  - 紀錄沒有採納與驗收結果，也沒有主代理是哪個模型，所以回答不了「審查對 Fable 是否仍有價值」「驗證成本是否接近自己做」。→ 整合後在紀錄資料夾的 `outcomes.md` 加一行；批次只寫一行。
+- **brief 的遵循情況**：「失敗要在開頭說明」99% 的 brief 都有；提到驗收檢查的比例從 10 月底的 34% 升到 11 月下旬的 75%。
+- **Neon 收窄成「必須隨時間聽或看的影音」**（使用者決定方向，主代理依實測定範圍）：`agy` 額度經常不足。314 份 Neon brief 中，影片分段轉錄 195 份（62%，全來自 docs-sites）、純文字任務 68 份（22%，舊 session 讀舊版 skill，50 次 429 有 34 次在這裡）、音訊 24 份、影片判斷約 22 份、圖片與 PDF 共 4 份。
+  - 移出：圖片、PDF、純語音逐字稿。主代理本來就能讀圖片和 PDF；語音有本機 ASR。這三項只佔 Neon 用量的一小部分，省下的額度有限。
+  - 保留：影片畫面文字的時間軸轉錄。實測同一段 60 秒、720p 的攻略影片切段（1 fps 抽 60 張影格），和 Neon 的輸出比對：
+    - 本機 `ocr`（TeleOCR）：21 行字幕找到 20 行，時間與 Neon 相差不到 1 秒；3 行把「M.I」讀成「M.」或「M.i」，漏 1 行短字幕；4 張卡片有 1 張的物品名稱被當成圖片而沒有讀出（15 個標籤漏 4 個）。每張影格 20 秒，60 秒影片要 21 分鐘，Neon 可平行處理。
+    - 本機 `asr`：22 秒跑完，但和燒錄字幕只有 85% 字元相同，遊戲名詞多處聽錯（蝕電→石電、警用→僅用、伊馮→一逢），口語贅字也和字幕不同。沒有試 `--context` 提示。
+    - 結論：本機工具目前無法直接取代這項工作；未試過「只裁字幕區、相同影格去重」的做法，可能大幅縮短時間。
+  - 被否決的更窄寫法：只留非語音聲音與影片動態。`agy` 讀影片是 1 fps 加音訊，本來就看不到影格之間的動作；它不可取代的是聲音和畫面在同一條時間軸上一起判斷。
+  - skill 的 Neon 列只寫接什麼，不列出移出的項目（使用者決定：冗餘）。
+  - 沒有問 advisor。只有一段切段的樣本。
+
 ## 待觀察
-- 新版 skill 尚未實測：Fable 與 Opus 主代理是否都載入 skill、Opus 是否會加問 Fable、Fable 是否不會加問；Sol 審查是否仍找得到 Fable 漏掉的問題。
+- Opus 主代理是否會加問 Fable：Fable advisor 的輸出只有 5 份，樣本不足。Sol 審查是否仍找得到 Fable 漏掉的問題：近期有 P1 產出，但舊紀錄沒有主代理是哪個模型，要等 `outcomes.md` 累積。
 - Fable 與 Opus 的相對額度消耗未知；Opus 由 medium 升 high 後的額度消耗也未知。
-- Carbon 的設計意見品質未實測，額度消耗也未知（Economy 7.1，全表最低）。便宜的試法是用委派紀錄裡的租約 DESIGN.md 讓 Carbon 重跑，和 Argon 當時的結果比對。
+- Carbon 的額度消耗未知（Economy 7.1，全表最低）；設計意見品質見 11/29 回顧，12 次都正常。
 - Neon 的媒體判斷品質未實測：benchmark 沒有衡量這一項。便宜的試法是用委派紀錄裡的一個媒體判斷任務讓 Neon 重跑，和 Argon 當時的結果比對。品質不如 Argon 時，重新討論是否把 Argon 加回來。
 - Sol medium 審查大型或高風險 diff 的品質未實測；GPT-6.2 Sol high 沒有分數。
-- 機械性任務改派 Opus high 後未實測：主代理是否真的委派而不是自己做、Claude 額度是否因此吃緊、codex 與 `agy` 額度不足的情況是否減少。Claude 額度吃緊時，重新比較成本較低的 Sonnet high。
+- 機械性任務改派 Opus high 後：主代理確實有委派（11/23 那週 Opus 26 份輸出），但內容多是依來源寫作，不是機械性編輯。Claude 額度是否因此吃緊未知；codex 空輸出在 11/24 之後只再出現 2 份，觀察期只有 5 天。Claude 額度吃緊時，重新比較成本較低的 Sonnet high。
+- docs-sites 的影片轉錄仍佔 Neon 用量的 62%：值得試本機管線（只裁字幕區做 OCR、相同影格去重、卡片只在畫面變動時讀），通過比對後再把這項移出 Neon。
+- 11/29 加入的規則尚未實測：批次是否先試跑並在額度錯誤時停送、`outcomes.md` 是否有寫、Agent tool worker 是否自己存報告、Sol 審查開頭的工具失敗聲明是否減少。
 
 ## 分數快照（2026-11-24，7 個 benchmark，6 個組合）
 
