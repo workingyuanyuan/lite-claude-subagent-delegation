@@ -20,7 +20,7 @@ This roster is for a Claude Fable 5.2 or Claude Opus 5.5 main agent; your system
 | `gpt-6.2-sol` | `medium` | Review of code you wrote, including large or risky diffs; non-merged backend work: repro scripts, load tests, one-off tools, backend investigation. |
 | `gpt-6.2-astra` | `medium` | Advisor with Carbon: design discussion and second opinions; root-cause hypotheses before you act. Advisor only; do not send it implementation work. |
 | `gemini-4-carbon-medium` | in ID | Advisor with Astra: design discussion and second opinions. Advisor only; do not send it implementation work. |
-| `gemini-4-neon-medium` | in ID | Audio or video that must be heard or watched over time: extraction (timestamped on-screen text and content, non-speech sound) and judgment (pacing, audio–picture sync, defects, rating against a spec). |
+| `gemini-4-neon-medium` | in ID | Audio or video judgment: pacing, audio–picture sync, defects, non-speech sound, rating against a spec. Independent check of your non-code work against its sources: factual claims, translations, data. |
 
 ## Run
 
