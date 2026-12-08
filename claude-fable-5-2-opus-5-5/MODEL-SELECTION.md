@@ -5,7 +5,8 @@
 ## 適用範圍
 - harness：Claude Code；主代理是 Claude Fable 5.2 或 Claude Opus 5.5，使用者每個 session 擇一。
 - 一個 harness 一個 repo（Codex 版：`lite-codex-subagent-delegation`）。repo 內以支援的主代理模型命名版本資料夾；支援的主代理有異動時另開資料夾，舊資料夾原樣保留，當作 skill 模型異動的紀錄。前一版是 `claude-opus-5-5/`（只支援 Opus 5.5 主代理）。
-- 這份檔案放在版本資料夾根目錄，不在 `skills/delegate/` 裡，安裝時不會被複製進 skill。
+- 主 skill `delegate` 只用 Claude Code 的 Agent tool。Codex CLI 與 `agy` 的模型放在附加 skill `delegate-codex`、`delegate-agy`，只由使用者觸發，見「與其他 harness 解耦」。下文的名冊決定涵蓋三個 skill 的所有列。
+- 這份檔案放在版本資料夾根目錄，不在 `skills/` 裡，安裝時不會被複製進 skill。
 
 ## 成本原則
 - 訂閱 Claude、GPT、Gemini，不付 API 費用，所以成本看**額度**、不看價格。
@@ -22,6 +23,30 @@
 - **advisor 意見**：Astra 建議單一 skill，Argon 建議兩個獨立 skill，分歧由使用者決定。
 - **何時重新考慮**：兩個主代理的差異擴大到名冊以外（委派原則、Run、Brief 的規則開始不同），或依主代理區分的列明顯變多時，改成兩個獨立 skill。
 - **其他模型當主代理**：skill 要求先告知使用者沒有對應名冊（Astra 建議），避免名冊被套用到沒評估過的主代理。
+
+## 與其他 harness 解耦（2026-12-08）
+- **狀況**：主 skill 的名冊混了三個 harness（Agent tool、Codex CLI、`agy`）。11/29 回顧的 847 份輸出中約 96% 派給 Codex 或 `agy`，63 份是這兩邊的額度失敗；Codex 或 `agy` 登出、額度用盡或 CLI 改版時，主 skill 跟著受影響。
+- **決定（使用者）**：
+  - 主 skill `delegate` 只留 Agent tool 的列（Opus、Fable）和與 harness 無關的規則（何時委派、brief、整合、紀錄）。
+  - Sol、Astra 移到 `delegate-codex`，Carbon、Neon 移到 `delegate-agy`。兩個附加 skill 只放名冊列與該 CLI 的呼叫方式，開頭要求先載入 `delegate` 並沿用它的規則。
+  - 附加 skill 的 frontmatter 設 `disable-model-invocation: true`：只有使用者輸入 `/delegate-codex` 或 `/delegate-agy` 才載入。載入後這些模型留在名冊直到 session 結束，主代理依自己的判斷使用，固定檢查點照常適用。
+  - 入口句不變。
+- **名冊列的改動**：advisor 的列改以 `Advisor:` 開頭，主 skill 的搭建前檢查點改成「問名冊中所有 advisor」，不再點名 Astra、Carbon。Sol 的列寫明「交付前」審查要 merge 的程式碼：這個檢查點原本只靠入口句加 Sol 的列成立（Carbon 指出）。主 skill 沒有審查者，所以不寫審查規則，也不寫「沒有審查者時怎麼辦」（使用者決定：太冗長）。
+- **順帶加入的規則**：
+  - 主 skill：某個 worker 無法使用（額度、登入、工具錯誤）時，告知使用者一次後繼續。原本只有批次有停送規則（Carbon 建議）。
+  - `delegate-agy`：指令加上 `--disable-slash-commands` 並關閉 stdin，空輸出視為失敗。前兩項在 agy 版 skill 已實測，本次詢問 Carbon 也用這個指令。
+- **附加 skill 的位置**：放在版本資料夾的 `skills/` 內（Carbon 建議，主代理原本提議放在版本資料夾外）。理由：名冊的任務分配是相對主代理模型定的，安裝時仍是整個 `skills/*` 一起複製，依據也維持一份 `MODEL-SELECTION.md`。
+- **沒選的方案**：
+  - 附加 skill 維持主代理可自行載入，加上「某個 harness 失敗就本 session 停用」的降級規則（Carbon 建議）。優點是使用者忘記觸發時檢查點不會消失；缺點是 description 持續佔 context，主 skill 仍要知道其他 harness 存在。使用者要的是預設關閉，不採。
+  - 單一 skill 開頭先探測哪些 CLI 可用：只能發現沒安裝或沒登入，發現不了額度用盡，每次載入多跑指令。
+  - 單一 skill 加每個 harness 一份參考檔：主 skill 仍要列出其他 harness 才知道何時讀。
+- **advisor 意見**：只問 Carbon（Codex 無法登入，沒有問 Astra）。Carbon 反對只由使用者觸發，理由見上；分歧由使用者決定。Carbon 另指出壓縮後附加 skill 可能無法重新載入，查文件後不成立（見下）。
+- **實測（Claude Code 2.1.332，`claude -p`，Opus 主代理）**：
+  - 可用 skill 清單只出現 `delegate`；主代理用 Skill 工具呼叫 `delegate-codex` 被拒絕，錯誤訊息要求由使用者自己輸入指令。
+  - `/delegate-agy` 單獨輸入：主代理自行用 Skill 工具載入 `delegate`，名冊是 Opus、Fable、Carbon、Neon，寫出的 `agy` 指令與 skill 一致。
+  - `/delegate-codex /delegate-agy` 寫在同一行：只載入第一個，第二個被當成參數文字。文件記載這是 `claude -p` 與 Agent SDK 的行為，終端機的互動提示可以在一則訊息開頭疊多個 skill；互動模式與桌面 app 未實測，README 建議一則訊息一個。
+- **文件記載（Claude Code Skills 頁，經摘要工具取得，非逐字）**：使用者呼叫的 skill 內容會留在對話中；自動壓縮後每個 skill 重新附上最近一次呼叫的前 5,000 token，所有 skill 合計 25,000 token。三個 skill 合計約 5,600 字元，在上限內。文件沒有 skill 相依的機制，附加 skill 只能用文字要求先載入 `delegate`。
+- **何時重新考慮**：使用者經常忘記載入附加 skill、檢查點因此漏掉時，改回主代理可自行載入並加降級規則。
 
 ## 名冊的決定
 文中「11/17 快照」（含 Opus medium、Hydrogen、Argon、Fable high、GPT-6.1 Sol、GPT-6 Astra）和 11/19 決定引用的 8 項 benchmark 分數，都來自先前的快照，已被文末的 2026-11-24 快照取代，舊表見 git 歷史。
@@ -106,6 +131,7 @@
   - 圖片判斷實測（2026-12-02，Opus high subagent 對 Neon medium，同一份 brief 各跑一次）：9 張自製儀表板截圖埋 12 個缺陷（裁切、錯位、重疊、低對比、破圖、亂碼、簡體用詞、重複項目、表格對齊、合計錯誤、長條與數值不符、橫向溢出），另有 3 張沒有缺陷；5 張影片關鍵影格配 20 題是非題。Opus：12/12、沒有誤報、20/20，37 秒。Neon：12/12、沒有誤報、19/20（把灰色金屬水桶判為否），2 分 13 秒。兩者都到頂，分不出高下，沒有證據顯示交給 Neon 比主代理或 Opus 自己看更好 → 圖片判斷不加回 Neon。限制：缺陷是人工埋的、偏明顯；沒有測 AI 生成圖的瑕疵（手指、形變）這類沒有標準答案的判斷。
 
 ## 待觀察
+- 解耦後（12/08）：使用者是否每個 session 都載入附加 skill；載入後主代理是否仍主動送 Sol 審查、問齊 advisor；長 session 自動壓縮後附加 skill 的名冊與指令是否還在。只實測過 `claude -p` 的單回合，沒有實測互動模式與壓縮。
 - Opus 主代理是否會加問 Fable：Fable advisor 的輸出只有 5 份，樣本不足。Sol 審查是否仍找得到 Fable 漏掉的問題：近期有 P1 產出，但舊紀錄沒有主代理是哪個模型，要等 `outcomes.md` 累積。
 - Fable 與 Opus 的相對額度消耗未知；Opus 由 medium 升 high 後的額度消耗也未知。
 - Carbon 的額度消耗未知（Economy 7.1，全表最低）；設計意見品質見 11/29 回顧，12 次都正常。
