@@ -19,6 +19,7 @@ Write the command in the syntax of the shell you are running (bash or PowerShell
 
 `codex exec -m <model> -c model_reasoning_effort="<effort>" -s <read-only|workspace-write> -o <out> -`, brief on stdin.
 
+- Use `run_in_background` for long runs.
 - An empty `<out>` means the run failed.
 - Review through `codex exec` with the diff range in the brief; `codex review` rejects `-m`.
 - Tests that write temp files fail under `read-only`: run them yourself and put the results in the brief.

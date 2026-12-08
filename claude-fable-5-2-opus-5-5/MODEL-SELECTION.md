@@ -45,7 +45,15 @@
   - 可用 skill 清單只出現 `delegate`；主代理用 Skill 工具呼叫 `delegate-codex` 被拒絕，錯誤訊息要求由使用者自己輸入指令。
   - `/delegate-agy` 單獨輸入：主代理自行用 Skill 工具載入 `delegate`，名冊是 Opus、Fable、Carbon、Neon，寫出的 `agy` 指令與 skill 一致。
   - `/delegate-codex /delegate-agy` 寫在同一行：只載入第一個，第二個被當成參數文字。文件記載這是 `claude -p` 與 Agent SDK 的行為，終端機的互動提示可以在一則訊息開頭疊多個 skill；互動模式與桌面 app 未實測，README 建議一則訊息一個。
-- **文件記載（Claude Code Skills 頁，經摘要工具取得，非逐字）**：使用者呼叫的 skill 內容會留在對話中；自動壓縮後每個 skill 重新附上最近一次呼叫的前 5,000 token，所有 skill 合計 25,000 token。三個 skill 合計約 5,600 字元，在上限內。文件沒有 skill 相依的機制，附加 skill 只能用文字要求先載入 `delegate`。
+- **文件記載（Claude Code Skills 頁，經摘要工具取得，非逐字）**：使用者呼叫的 skill 內容會留在對話中；自動壓縮後每個 skill 重新附上最近一次呼叫的前 5,000 token，所有 skill 合計 25,000 token。三個 skill 合計約 5,300 字元，在上限內。文件沒有 skill 相依的機制，附加 skill 只能用文字要求先載入 `delegate`。
+- **解耦後精簡主 skill**（同日，主代理提案，使用者同意；沒有問 advisor）：主 skill 由 3,295 減到 2,915 字元。
+  - 刪「名冊是這張表加上使用者載入的附加 skill 的列」：附加 skill 開頭已要求把列加入名冊，主 skill 不再提到附加 skill。
+  - 「長時間執行用 `run_in_background`」搬到兩個附加 skill：桌面 app 的 Agent tool 沒有這個參數，子代理本來就在背景執行；這句只對用 Bash 執行的 `codex`、`agy` 有用。CLI 的 Agent tool 是否還有這個參數沒有查。
+  - 批次的額度停送規則併入「worker 無法使用」那一句，少了「告知額度何時重置」。
+  - 刪重複的文字：第一句的「省 context 或提升品質」（description 和入口句已有）、「唯讀 worker 可以平行」（預設行為）、「system prompt 寫了你的模型 ID」、`# Delegate` 標題；`## Select a configuration` 改成 `## Roster`。
+  - 刻意保留 `subagent_type: general-purpose`：它是預設值，但擋掉 `fork`（忽略 `model`）和唯讀的 `Explore`、`Plan`（寫不了 `<out>`）。
+  - 實測（`claude -p`，Opus 主代理，輸入 `/delegate-agy`，一次）：主代理正確判斷自己是 Opus，自行載入 `delegate`，名冊是 Opus、Fable、Carbon、Neon，`agy` 指令與 skill 一致並用 Bash 的 `run_in_background`。沒有測 Fable 主代理、`/delegate-codex`、批次與 worker 無法使用的情境。
+- **不加入其他 Claude 原生子代理**（同日）：`Explore`、`Plan`、`fork`、`web-fetch` 的用途已寫在 Agent tool 的說明裡，進名冊只是重複；`Plan`、`fork` 用主代理自己的模型，等於同模型的第二意見。Haiku 沒有分數，額度是否獨立未知，Claude 額度吃緊時再測。Fable 主代理沒載入附加 skill 時名冊沒有 advisor，搭建前檢查點是空的；不為此加 Opus advisor，理由同「Fable 主代理不設 Claude advisor」。
 - **何時重新考慮**：使用者經常忘記載入附加 skill、檢查點因此漏掉時，改回主代理可自行載入並加降級規則。
 
 ## 名冊的決定
