@@ -68,7 +68,7 @@
 - **Sol 只留 medium 一列，承接原 Sol high 的工作；Astra 只當 advisor，不接執行實作**（2026-11-19，使用者決定）：Astra 的額度消耗比 Sol 高很多（使用者提供），所以即使 Astra medium 在 6 項高於 Sol medium（Frontier Code 2.0 42.2 對 38.3、Terminal-Bench-Science 74.8 對 60.5），大型或高風險 diff 的審查仍交給 Sol medium。GPT-6.2 Sol medium 在 Frontier Code 2.0（38.3 對 35.1）、Terminal-Bench 4.0（56.1 對 51.5）、Terminal-Bench-Science（60.5 對 46.2）、AutomationBench（40.2 對 33.2）高於 11/17 快照的 GPT-6.1 Sol high，其餘 4 項略低（差 0.9 到 2.8）。Astra、Neon 曾建議把原 Sol high 的工作交給 Astra medium，Argon 建議保留 Sol high；使用者因額度不採。
 - **Opus 主代理加 Fable 5.2 medium 當第三位 advisor**（2026-11-17，使用者決定）：搭建前與 Astra、Carbon 一起平行、唯讀詢問，用 Agent tool（`model: fable`、`effort: medium`）。Fable medium 在 11/17 快照除 GDP.pdf 外都高於 Opus medium；對新快照的 Opus high 也在 6 項較高（GDP.pdf、Terminal-Bench 4.0 較低）。是比主代理強的模型給意見，不是同模型的第二意見。只當 advisor，不接實作。尚未實測。
 - **Fable 主代理不設 Claude advisor**（主代理提案，11/17 Astra、Argon 意見一致）：另一個 Fable 是同模型的第二意見，只剩隔離 context 的價值（前一版「不設 Opus advisor」的理由相同）。Opus 多數項目低於 Fable medium，又同屬 Claude，不如 GPT、Gemini 能提供不同家族的觀點。
-- **機械性任務改由 Opus high subagent 承接，Neon 不再接**（2026-11-24，使用者決定）：
+- **機械性任務改由 Opus high subagent 承接，Neon 不再接**（2026-11-24，使用者決定；2026-12-10 改由 Haiku xHigh 承接，見下）：
   - 原因：機械性任務原本交給 Gemini，是因為當時的 Gemini 3.8 Flash 能力弱、`agy` 額度幾乎用不完。Gemini 4 的能力已與 Claude、GPT 同級，而委派經常遇到 codex 與 `agy` 額度不足（使用者提供）。這兩邊的額度要留給難以替代的工作：Sol 的審查、Gemini 的多模態。
   - 選 Opus high、不選 Sonnet：Sonnet 與 Opus 共用額度（使用者提供），所以只比文末 2026-11-24 的 Quality vs. Cost。Opus high 是 54.1 分、成本 67.6；Sonnet xHigh 52.0、68.2（分數較低，成本較高）；Sonnet high 41.8、57.9（成本省約 14%，分數低約 23%）；Opus medium 49.8、64.2（成本省約 5%，分數低約 8%）。Economy 欄依使用者指示不採用。
   - Sonnet high 的弱項（Frontier Code 2.0 22.9、AutomationBench 29.4）升到 xHigh 大致補上（Coding 36.5、Agentic 50.5），但成本就超過 Opus high。
@@ -76,12 +76,20 @@
   - 限制：Quality vs. Cost 的分數是綜合指標，不是專門衡量機械性任務。這次沒有詢問 advisor，由主代理（Fable 5.2）與使用者討論後決定。尚未實測。
 - **不選 GPT-6 Luna。** 原本的理由是輕量任務由 Gemini 承接、Gemini 額度不容易用完。2026-11-24 起輕量任務改由 Opus high 承接；codex 額度經常不足（使用者提供），仍然不加 Luna。
 - **Gemini 的定位**：擅長多模態（PNG/PDF/WAV/MP4），額度留給多模態（Neon）與 advisor（Carbon）。2026-11-24 起不再接機械性程式任務。2026-11-29 起 Neon 只接必須隨時間聽或看的影音，2026-12-02 改成影音判斷加獨立核對，見「委派紀錄回顧」。
+- **機械性編輯與大量文字或資料處理改由 Haiku 5.5 xHigh 承接，Opus high 只留大型實作**（2026-12-10，主代理提案，使用者決定）：
+  - 原因：使用者減少用 Codex 與 `agy`，多數工作由 Claude 自己做。名冊沒有比主代理便宜的列，委派只省 context、不省額度。12/08 到 12/10 的紀錄中，Opus high 接了大量量大、可用腳本驗收的工作（重跑 materializer、discovery 差異、術語整理），主代理也自行在名冊外用 Sonnet 當文字讀者（`claude -p`、`agy`，至少 5 輪）。
+  - 依據：文末 2026-12-10 快照的 Quality vs. Cost，Haiku xHigh 是 31.2 分、成本 33.5，約是 Opus high（66.0）的一半，分數與成本的比率 0.93，表中最高（Opus high 0.74、Fable medium 0.75）。Haiku 與 Opus 共用額度（使用者提供），所以這是同一份額度裡的節省。
+  - 限制寫在列裡：Haiku 的 AutomationBench（9.9、6.0）、Terminal-Bench 4.1（28.8）、AA-Omniscience（33.8）都低，多步驟的工具操作和需要知識的判斷不適合。所以只在 brief 給齊輸入、腳本能驗收時派給它；依來源查核事實不派。
+  - 不選 Opus medium（使用者曾認為性價比不錯）：比 high 成本省 5%、分數低 7%，Frontier Code 2.0 低 13%（31.4 對 36.3），比率 0.72 是表中最低；11/19 由 medium 升 high 也是這個原因。
+  - Fable 維持只當 advisor（使用者決定）：紀錄中 Opus 主代理有 2 次讓 Fable 審查 diff，主代理提議在 Fable 列加上審查，使用者不採。
+  - Fable 主代理沒載入附加 skill 時沒有 advisor 和審查者，這次不處理。
+  - 沒有問 advisor，也還沒有實測 Haiku 的實際品質。
 - **Sonnet 不進名冊**（2026-11-24）：與 Opus 共用額度，兩個 effort 在 Quality vs. Cost 都不如 Opus high，見上方「機械性任務」。Sonnet 改成獨立額度，或分數、成本有變動時重新考慮。
 - **Claude 角色用 Agent tool**，不用 agy 的 `claude-opus-5-5-*`：共用 Claude Code 的工具、權限、MCP，結果直接回到主代理。
 
 ## effort 的選法
 - 優先用供應商推薦的預設值，或 Quality vs Cost 圖上性價比突出的選項。
-- 名冊每個模型只列一個 effort（2026-11-19）：Sol、Astra、Carbon、Neon、Fable 用 medium，Opus 用 high。快照只有這 6 個組合的分數。
+- 名冊每個模型只列一個 effort（2026-11-19）：Sol、Astra、Carbon、Neon、Fable 用 medium，Opus 用 high。快照只有這 6 個組合的分數。2026-12-10 加入 Haiku xHigh：Haiku high（20.7 分、成本 27.7）比 xHigh 只省 17% 成本，分數卻低 34%。
 - **skill 不再有升 effort 的選項**（2026-11-19，使用者決定）：完全不用 Sol high，其他模型也只用名冊上的 effort。結果未通過驗收時先釐清 brief，仍不行就由主代理接手。
 
 ## 委派規則的決定
@@ -145,8 +153,38 @@
 - Carbon 的額度消耗未知（Economy 7.1，全表最低）；設計意見品質見 11/29 回顧，12 次都正常。
 - Neon 的媒體判斷品質未實測：benchmark 沒有衡量這一項。便宜的試法是用委派紀錄裡的一個媒體判斷任務讓 Neon 重跑，和 Argon 當時的結果比對。品質不如 Argon 時，重新討論是否把 Argon 加回來。
 - Sol medium 審查大型或高風險 diff 的品質未實測；GPT-6.2 Sol high 沒有分數。
-- 機械性任務改派 Opus high 後：主代理確實有委派（11/23 那週 Opus 26 份輸出），但內容多是依來源寫作，不是機械性編輯。Claude 額度是否因此吃緊未知；codex 空輸出在 11/24 之後只再出現 2 份，觀察期只有 5 天。Claude 額度吃緊時，重新比較成本較低的 Sonnet high。
+- Haiku xHigh（2026-12-10 加入）：是否真的接到機械性與大量處理的工作、腳本驗收的通過率、主代理接手重做的比例。品質不足時退回 Opus high，或比較 Sonnet。
+- 機械性任務改派 Opus high 後（2026-12-10 已改派 Haiku）：主代理確實有委派（11/23 那週 Opus 26 份輸出），但內容多是依來源寫作，不是機械性編輯。Claude 額度是否因此吃緊未知；codex 空輸出在 11/24 之後只再出現 2 份，觀察期只有 5 天。Claude 額度吃緊時，重新比較成本較低的 Sonnet high。
 - 11/29 加入的規則尚未實測：批次是否先試跑並在額度錯誤時停送、`outcomes.md` 是否有寫、Agent tool worker 是否自己存報告、Sol 審查開頭的工具失敗聲明是否減少。
+
+## 分數快照（2026-12-10，使用者提供，12 個 benchmark，4 個 Claude 組合）
+
+| Benchmark | Claude Fable 5.2 · medium | Claude Haiku 5.5 · xHigh | Claude Opus 5.5 · high | Claude Opus 5.5 · medium |
+| --- | --- | --- | --- | --- |
+| AA-Briefcase | 61.0 | 51.4 | 58.9 | 57.0 |
+| AA-Omniscience | 77.0 | 33.8 | 64.8 | 63.9 |
+| ARC-AGI 2 | 89.6 | 61.3 | 93.3 | 87.5 |
+| AutomationBench 1.0 | 40.2 | 9.9 | 33.0 | 29.5 |
+| AutomationBench 1.5 | 28.0 | 6.0 | 14.0 | 15.0 |
+| Frontier Code 2.0 | 38.8 | 22.9 | 36.3 | 31.4 |
+| GDP.pdf | 23.8 | 18.2 | 28.8 | 25.6 |
+| GDPval-AA | 54.8 | 51.2 | 60.5 | 54.6 |
+| HLE-Diamond | 66.3 | 28.8 | 55.6 | 51.4 |
+| SciCode | 59.7 | 51.7 | 60.4 | 59.3 |
+| Terminal-Bench 4.1 | 54.5 | 28.8 | 56.1 | 53.0 |
+| Terminal-Bench-Science 0.1 | 60.5 | 18.1 | 49.0 | 43.3 |
+
+### Quality vs. Cost（2026-12-10）
+
+| Model | Effort | Score (mean of Artificial Analysis, Frontier Code, ARC Prize, Zapier) | Cost index |
+| --- | --- | --- | --- |
+| Claude Fable 5.2 | medium | 53.2 | 71.1 |
+| Claude Fable 5.2 | high | 57.6 | 78.8 |
+| Claude Haiku 5.5 | high | 20.7 | 27.7 |
+| Claude Haiku 5.5 | xHigh | 31.2 | 33.5 |
+| Claude Opus 5.5 | medium | 45.5 | 62.9 |
+| Claude Opus 5.5 | high | 48.8 | 66.0 |
+| Claude Opus 5.5 | xHigh | 54.4 | 72.2 |
 
 ## 分數快照（2026-11-24，7 個 benchmark，6 個組合）
 

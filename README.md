@@ -1,6 +1,6 @@
 # Claude Subagent Delegation
 
-讓 Claude Code 主代理透過 `CLAUDE.md` 的一句提示讀取個人全域 skill，主動把任務委派給內建 Agent tool 的子代理（Fable、Opus）。只在能省下主代理 context 或提升品質、且驗證成本低於自己做時委派。
+讓 Claude Code 主代理透過 `CLAUDE.md` 的一句提示讀取個人全域 skill，主動把任務委派給內建 Agent tool 的子代理（Fable、Opus、Haiku）。只在能省下主代理 context 或提升品質、且驗證成本低於自己做時委派。
 
 主 skill `delegate` 只用 Claude Code 自己的工具，不依賴其他 harness。要讓主代理也能委派給 Codex CLI（GPT）或 Antigravity CLI `agy`（Gemini），由使用者在 session 中輸入附加 skill 的指令；主代理無法自行載入附加 skill。
 
@@ -86,7 +86,8 @@ Before delivering a design or merge-bound code, and whenever delegating would sa
 
 | 模型 | effort | 適用工作 |
 | --- | --- | --- |
-| Opus（Agent tool） | `high` | 要 merge 但大到會吃滿主代理 context 的程式碼，較小的由主代理自己寫；機械性程式任務 |
+| Opus（Agent tool） | `high` | 要 merge 但大到會吃滿主代理 context 的程式碼，較小的由主代理自己寫 |
+| Haiku（Agent tool） | `xhigh` | 機械性編輯、大量文字或資料處理；只在 brief 給齊輸入、腳本能驗收時 |
 | Fable（Agent tool，僅 Opus 主代理） | `medium` | Advisor：搭建前的設計意見；不接實作 |
 
 `delegate-codex`：
