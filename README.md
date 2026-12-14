@@ -102,7 +102,7 @@ Before delivering a design or merge-bound code, and whenever delegating would sa
 | 模型 | effort | 適用工作 |
 | --- | --- | --- |
 | `gemini-4-carbon-medium` | ID 內 | Advisor：搭建前的設計意見；不接實作 |
-| `gemini-4-neon-medium` | ID 內 | 影音判斷；以量測目標做效能或體積優化（探索性 diff，提煉成小改動後才 merge） |
+| `gemini-4-neon-medium` | ID 內 | 影音判斷；效能與體積優化 |
 
 新專案、新功能或改版開始搭建前，主代理會平行、唯讀地詢問名冊中所有 advisor，把採納點與分歧呈報使用者，分歧由使用者決定後才動工。
 

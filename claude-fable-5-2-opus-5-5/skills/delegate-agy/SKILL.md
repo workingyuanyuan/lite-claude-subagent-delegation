@@ -11,7 +11,7 @@ The user has made these workers available for the rest of this session. Load the
 | Model ID | Effort | Task fit |
 | --- | --- | --- |
 | `gemini-4-carbon-medium` | in ID | Advisor: design discussion and second opinions. Do not send it implementation work. |
-| `gemini-4-neon-medium` | in ID | Audio or video judgment: pacing, audio–picture sync, defects, non-speech sound, rating against a spec. Performance or size optimization against a measured target (speed, startup, binary or WASM size): treat its diff as exploratory and distill it into a small merge-bound change before merging. |
+| `gemini-4-neon-medium` | in ID | Audio or video judgment: pacing, audio–picture sync, defects, non-speech sound, rating against a spec. Performance and size optimization. |
 
 ## Run
 
