@@ -72,7 +72,7 @@
   - 沒寫進列：「可直接合併」（是否 merge 由主代理判斷，同 Neon 的決定）、「萬行級」（規模已由「端到端」涵蓋）。
   - Run 加一句：建置或遷移可能跑好幾小時，給它自己的 git worktree，並脫離主代理的背景工作啟動（同 Neon 的優化工作）。
   - 額度：11/19 不讓 Astra 實作的理由是它的額度消耗比 Sol 高很多；GPT-6.3 的消耗未知。
-  - 實測（同日，codex-cli 0.177.4）：`gpt-6.3-astra`、`gpt-6.2-astra`、`gpt-6.2-sol` 都回 `not supported when using Codex with a ChatGPT account`，`gpt-6-luna` 正常；`~/.codex/models_cache.json` 只列出 GPT-Reserve、GPT-6-Luna、GPT-5.6 Terra/Luna。目前登入的 Codex 帳號用不到 Sol 和 Astra，ID `gpt-6.3-astra` 依命名慣例推得，還沒跑通。
+  - 實測（同日，codex-cli 0.177.4，aruru-x3d 與 msi 結果相同）：`gpt-6.3-astra`、`gpt-6.2-astra`、`gpt-6.2-sol` 都回 `not supported when using Codex with a ChatGPT account`，`gpt-6-luna` 正常；`~/.codex/models_cache.json` 只列出 GPT-Reserve、GPT-6-Luna、GPT-5.6 Terra/Luna。目前登入的 Codex 帳號用不到 Sol 和 Astra，ID `gpt-6.3-astra` 依命名慣例推得，還沒跑通。
 - **Opus 主代理加 Fable 5.2 medium 當第三位 advisor**（2026-11-17，使用者決定）：搭建前與 Astra、Carbon 一起平行、唯讀詢問，用 Agent tool（`model: fable`、`effort: medium`）。Fable medium 在 11/17 快照除 GDP.pdf 外都高於 Opus medium；對新快照的 Opus high 也在 6 項較高（GDP.pdf、Terminal-Bench 4.0 較低）。是比主代理強的模型給意見，不是同模型的第二意見。只當 advisor，不接實作。尚未實測。
 - **Fable 主代理不設 Claude advisor**（主代理提案，11/17 Astra、Argon 意見一致）：另一個 Fable 是同模型的第二意見，只剩隔離 context 的價值（前一版「不設 Opus advisor」的理由相同）。Opus 多數項目低於 Fable medium，又同屬 Claude，不如 GPT、Gemini 能提供不同家族的觀點。
 - **機械性任務改由 Opus high subagent 承接，Neon 不再接**（2026-11-24，使用者決定；2026-12-10 改由 Haiku xHigh 承接，見下）：
