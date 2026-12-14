@@ -1,8 +1,16 @@
 # Claude Subagent Delegation
 
-讓 Claude Code 主代理透過 `CLAUDE.md` 的一句提示讀取個人全域 skill，主動把任務委派給內建 Agent tool 的子代理（Fable、Opus、Haiku）。只在能省下主代理 context 或提升品質、且驗證成本低於自己做時委派。
+讓 Claude Code 主代理透過 `CLAUDE.md` 的一句提示讀取個人全域 skill，主動把任務委派給內建 Agent tool 的子代理（Opus、Haiku）。只在能省下主代理 context 或提升品質、且驗證成本低於自己做時委派。
 
-主 skill `delegate` 只用 Claude Code 自己的工具，不依賴其他 harness。要讓主代理也能委派給 Codex CLI（GPT）或 Antigravity CLI `agy`（Gemini），由使用者在 session 中輸入附加 skill 的指令；主代理無法自行載入附加 skill。
+主 skill `delegate` 只用 Claude Code 自己的工具，不依賴其他 harness，名冊裡只有 subagents。其餘由使用者在 session 中輸入附加 skill 的指令開放，主代理無法自行載入。附加 skill 依 harness 和角色各一個：
+
+| | Subagents：接委派的工作 | Advisor：給第二意見 |
+| --- | --- | --- |
+| Claude Code（Agent tool） | 主 skill `delegate`，一律可用 | `/advisor-claude`（僅 Opus 主代理） |
+| Codex CLI（GPT） | `/delegate-codex` | `/advisor-codex` |
+| Antigravity CLI `agy`（Gemini） | `/delegate-agy` | `/advisor-agy` |
+
+Advisor 用在使用者不在電腦前的長時間任務：主代理原本要停下來問使用者時，改問 advisor，權衡後代替使用者決定並繼續，結束時列出這些決定。
 
 版本資料夾以支援的主代理模型命名。`claude-fable-5-2-opus-5-5` 是目前的版本：主代理可以是 Claude Fable 5.2 或 Claude Opus 5.5，每個 session 擇一，兩者共用同一份 skill。`claude-opus-5-5` 是只支援 Opus 5.5 主代理的前一版，原樣保留當紀錄。Codex 版見 [lite-codex-subagent-delegation](https://github.com/workingyuanyuan/lite-codex-subagent-delegation)，Antigravity 版見 [lite-agy-subagent-delegation](https://github.com/workingyuanyuan/lite-agy-subagent-delegation)。
 
@@ -15,29 +23,36 @@ claude-fable-5-2-opus-5-5/      目前的版本
   skills/
     delegate/                   主 skill
       SKILL.md
-    delegate-codex/             附加 skill：Codex CLI
+    delegate-codex/             附加 skill：Codex CLI 的 subagents
       SKILL.md
-    delegate-agy/               附加 skill：agy
+    delegate-agy/               附加 skill：agy 的 subagent
+      SKILL.md
+    advisor-codex/              附加 skill：Codex CLI 的 advisor
+      SKILL.md
+    advisor-agy/                附加 skill：agy 的 advisor
+      SKILL.md
+    advisor-claude/             附加 skill：Agent tool 的 advisor（僅 Opus 主代理）
       SKILL.md
 claude-opus-5-5/                前一版（只支援 Opus 5.5 主代理）
 ```
 
 - [CLAUDE.md](claude-fable-5-2-opus-5-5/CLAUDE.md)：加入個人全域指令的英文入口句。
-- [delegate/SKILL.md](claude-fable-5-2-opus-5-5/skills/delegate/SKILL.md)：英文委派策略、brief 與驗收規則、Agent tool 的呼叫方式。
-- [delegate-codex/SKILL.md](claude-fable-5-2-opus-5-5/skills/delegate-codex/SKILL.md)、[delegate-agy/SKILL.md](claude-fable-5-2-opus-5-5/skills/delegate-agy/SKILL.md)：各自的名冊列與 CLI 呼叫方式，其餘規則沿用 `delegate`。
+- [delegate/SKILL.md](claude-fable-5-2-opus-5-5/skills/delegate/SKILL.md)：英文委派策略、advisor 的規則、brief 與驗收規則、Agent tool 的呼叫方式。
+- [delegate-codex/SKILL.md](claude-fable-5-2-opus-5-5/skills/delegate-codex/SKILL.md)、[delegate-agy/SKILL.md](claude-fable-5-2-opus-5-5/skills/delegate-agy/SKILL.md)：subagents 的名冊列與 CLI 呼叫方式，其餘規則沿用 `delegate`。
+- [advisor-codex/SKILL.md](claude-fable-5-2-opus-5-5/skills/advisor-codex/SKILL.md)、[advisor-agy/SKILL.md](claude-fable-5-2-opus-5-5/skills/advisor-agy/SKILL.md)、[advisor-claude/SKILL.md](claude-fable-5-2-opus-5-5/skills/advisor-claude/SKILL.md)：advisor 的名冊列與唯讀的呼叫方式，規則在 `delegate` 的 Advisors 一節。
 - [MODEL-SELECTION.md](claude-fable-5-2-opus-5-5/MODEL-SELECTION.md)：選模型的依據、實測紀錄與分數快照。只在升級 skill 時讀，不安裝。
 
 ## 前置需求
 
 - 主 skill 只需要 Claude Code。
-- `delegate-codex` 需要已登入的 [Codex CLI](https://github.com/openai/codex)（已驗證 0.163）；`delegate-agy` 需要已登入的 [Antigravity CLI](https://antigravity.google/docs/cli/reference/) `agy`（已驗證 1.5.25）。
+- `delegate-codex`、`advisor-codex` 需要已登入的 [Codex CLI](https://github.com/openai/codex)（已驗證 0.163）；`delegate-agy`、`advisor-agy` 需要已登入的 [Antigravity CLI](https://antigravity.google/docs/cli/reference/) `agy`（已驗證 1.5.30）。`advisor-claude` 只需要 Claude Code。
 - 支援 Windows（PowerShell / Git Bash）與 WSL / Linux（bash）；skill 只描述指令參數，由主代理依當下 shell 寫出對應語法。
 
 ## 手動安裝
 
 ### 1. 複製 skill 資料夾
 
-將 `claude-fable-5-2-opus-5-5/skills/delegate` 整個資料夾複製到個人技能目錄；要用哪個附加 skill，就一併複製 `delegate-codex` 或 `delegate-agy`：
+將 `claude-fable-5-2-opus-5-5/skills/delegate` 整個資料夾複製到個人技能目錄；要用哪個附加 skill，就一併複製它的資料夾（`delegate-codex`、`delegate-agy`、`advisor-codex`、`advisor-agy`、`advisor-claude`）：
 
 | 系統 | 個人技能目錄 |
 | --- | --- |
@@ -73,12 +88,22 @@ Before delivering a design or merge-bound code, and whenever delegating would sa
 ```
 
 ```text
-/delegate-agy
+/advisor-agy
 ```
 
-依 Claude Code 文件，在終端機的互動提示可以把兩個指令寫在同一則訊息開頭（`/delegate-codex /delegate-agy`）；`claude -p` 與 Agent SDK 只會載入第一個（已實測 `claude -p`，Claude Code 2.1.332）。
+同一個 harness 的兩個角色分開載入：只輸入 `/advisor-codex` 時，主代理只能向 Astra 詢問意見，不能把實作派給它；要兩種都開就兩個指令都輸入。
 
-載入後，這些模型加入主代理的名冊直到 session 結束，主代理依自己的判斷使用，包含下方的固定檢查點。沒有載入時，主代理只用主 skill 的名冊。附加 skill 的 description 不佔 context。
+依 Claude Code 文件，在終端機的互動提示可以把多個指令寫在同一則訊息開頭（`/delegate-codex /advisor-agy`）；`claude -p` 與 Agent SDK 只會載入第一個（已實測 `claude -p`，Claude Code 2.1.332）。
+
+載入後，這些模型加入主代理的名冊直到 session 結束，主代理依自己的判斷使用。沒有載入時，主代理只用主 skill 的名冊，遇到要使用者決定的事照常停下來問。附加 skill 的 description 不佔 context。
+
+### 載入 advisor 之後
+
+- 新專案、新功能或改版開始搭建前，以及主代理原本要停下來問使用者時，主代理改成平行、唯讀地詢問名冊中所有 advisor。
+- 主代理權衡 advisor 的回答、使用者說過的話和手上的證據，依使用者最可能的選擇決定並繼續；advisor 意見分歧時由主代理決定。
+- Advisor 不能代替使用者授權，也不知道只有使用者知道的事。破壞性或難以復原的動作、新的花費、使用者沒有允許的 push 或發布、缺少的憑證，主代理先完成不受影響的部分，其餘留給使用者。
+- 主代理在最後的報告列出每個這樣做的決定：問題、各 advisor 的立場、選擇與理由。
+- 名冊中沒有 advisor，或都無法使用時，主代理照常問使用者。
 
 ## 委派策略
 
@@ -88,23 +113,27 @@ Before delivering a design or merge-bound code, and whenever delegating would sa
 | --- | --- | --- |
 | Opus（Agent tool） | `high` | 要 merge 但大到會吃滿主代理 context 的程式碼，較小的由主代理自己寫 |
 | Haiku（Agent tool） | `xhigh` | 機械性編輯、大量文字或資料處理；只在 brief 給齊輸入、腳本能驗收時 |
-| Fable（Agent tool，僅 Opus 主代理） | `medium` | Advisor：搭建前的設計意見；不接實作 |
 
 `delegate-codex`：
 
 | 模型 | effort | 適用工作 |
 | --- | --- | --- |
 | `gpt-6.2-sol` | `medium` | 要 merge 的程式碼交付前的 code review，含大型或高風險 diff；不 merge 的後端工作 |
-| `gpt-6.3-astra` | `medium` | Advisor：搭建前的設計討論與第二意見；動手前的根因假設。從零到一的端到端開發（含前端視覺、3D 互動）；跨架構或跨引擎的遷移與重構 |
+| `gpt-6.3-astra` | `medium` | 從零到一的端到端開發（含前端視覺、3D 互動）；跨架構或跨引擎的遷移與重構 |
 
 `delegate-agy`：
 
 | 模型 | effort | 適用工作 |
 | --- | --- | --- |
-| `gemini-4-carbon-medium` | ID 內 | Advisor：搭建前的設計意見；不接實作 |
 | `gemini-4-neon-medium` | ID 內 | 影音判斷；效能與體積優化 |
 
-新專案、新功能或改版開始搭建前，主代理會平行、唯讀地詢問名冊中所有 advisor，把採納點與分歧呈報使用者，分歧由使用者決定後才動工。
+Advisor（各由一個附加 skill 提供，只回答問題，不接實作）：
+
+| 附加 skill | 模型 | effort | 適用工作 |
+| --- | --- | --- | --- |
+| `advisor-codex` | `gpt-6.3-astra` | `medium` | Advisor；另加動手前的根因假設 |
+| `advisor-agy` | `gemini-4-carbon-medium` | ID 內 | Advisor |
+| `advisor-claude` | Fable（Agent tool，僅 Opus 主代理） | `medium` | Advisor |
 
 寫檔委派直接執行；只讀委派可平行，寫檔委派期間主代理不改同一工作目錄，平行寫檔用 git worktree。每次委派的 brief 與輸出存於 `~/.local/state/delegation-log/<專案>/`（專案是 git 根目錄的名稱），採納與驗收結果記在同一資料夾的 `outcomes.md`。批次委派先試跑一份，遇到額度錯誤就停送；某個模型無法使用時，主代理告知使用者一次後繼續。委派結果一律視為未驗證，主代理負責最終驗收與整合。
 

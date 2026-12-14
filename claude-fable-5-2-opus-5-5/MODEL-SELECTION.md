@@ -5,7 +5,7 @@
 ## 適用範圍
 - harness：Claude Code；主代理是 Claude Fable 5.2 或 Claude Opus 5.5，使用者每個 session 擇一。
 - 一個 harness 一個 repo（Codex 版：`lite-codex-subagent-delegation`）。repo 內以支援的主代理模型命名版本資料夾；支援的主代理有異動時另開資料夾，舊資料夾原樣保留，當作 skill 模型異動的紀錄。前一版是 `claude-opus-5-5/`（只支援 Opus 5.5 主代理）。
-- 主 skill `delegate` 只用 Claude Code 的 Agent tool。Codex CLI 與 `agy` 的模型放在附加 skill `delegate-codex`、`delegate-agy`，只由使用者觸發，見「與其他 harness 解耦」。下文的名冊決定涵蓋三個 skill 的所有列。
+- 主 skill `delegate` 只用 Claude Code 的 Agent tool，名冊只有 subagents。Codex CLI 與 `agy` 的 subagents 放在附加 skill `delegate-codex`、`delegate-agy`，三個 harness 的 advisor 放在 `advisor-codex`、`advisor-agy`、`advisor-claude`，都只由使用者觸發，見「與其他 harness 解耦」「角色解耦」。下文的名冊決定涵蓋六個 skill 的所有列；12/14 以前的段落寫的是當時的配置（advisor 在主 skill 和 `delegate-*` 的列裡，搭建前的分歧由使用者決定）。
 - 這份檔案放在版本資料夾根目錄，不在 `skills/` 裡，安裝時不會被複製進 skill。
 
 ## 成本原則
@@ -55,6 +55,37 @@
   - 實測（`claude -p`，Opus 主代理，輸入 `/delegate-agy`，一次）：主代理正確判斷自己是 Opus，自行載入 `delegate`，名冊是 Opus、Fable、Carbon、Neon，`agy` 指令與 skill 一致並用 Bash 的 `run_in_background`。沒有測 Fable 主代理、`/delegate-codex`、批次與 worker 無法使用的情境。
 - **不加入其他 Claude 原生子代理**（同日）：`Explore`、`Plan`、`fork`、`web-fetch` 的用途已寫在 Agent tool 的說明裡，進名冊只是重複；`Plan`、`fork` 用主代理自己的模型，等於同模型的第二意見。Haiku 沒有分數，額度是否獨立未知，Claude 額度吃緊時再測。Fable 主代理沒載入附加 skill 時名冊沒有 advisor，搭建前檢查點是空的；不為此加 Opus advisor，理由同「Fable 主代理不設 Claude advisor」。
 - **何時重新考慮**：使用者經常忘記載入附加 skill、檢查點因此漏掉時，改回主代理可自行載入並加降級規則。
+
+## 角色解耦（2026-12-14）
+- **狀況**：harness 解耦後，使用者能選開放哪個 harness，但選不了角色。`delegate-codex` 一載入，Astra 同時是 advisor 和實作者，`delegate-agy` 同時帶來 Carbon（advisor）和 Neon（subagent）；Opus 主代理的 Fable advisor 在主 skill 裡，不必使用者同意就在名冊。
+- **決定（使用者）**：使用者除了選 harness，還能選要開放 subagents 還是 advisor。Advisor 的用途是長時間任務：使用者不在電腦前或去睡了，要主代理不中斷地推進；主代理原本要停下來問使用者時，改問其他模型的第二意見，分析後採納，代替使用者決定，直到任務完成。
+- **結構（主代理提案）**：每個 harness、每個角色一個附加 skill，都設 `disable-model-invocation: true`。
+  - `delegate-codex`（Sol、Astra 的實作）、`delegate-agy`（Neon）只留 subagents。
+  - `advisor-codex`（Astra）、`advisor-agy`（Carbon）、`advisor-claude`（Fable，僅 Opus 主代理）各放一列 advisor 和唯讀的呼叫方式。
+  - Astra 原本一列兼兩種角色，拆成兩列：實作在 `delegate-codex`，「Advisor 加動手前的根因假設」在 `advisor-codex`。兩個都載入時名冊有兩列 Astra。
+  - advisor 的規則只寫一份，放在主 skill 的 `## Advisors`；`advisor-*` 開頭要求載入 `delegate` 並照這一節做。沒有載入任何 `advisor-*` 時這一節不適用。
+- **advisor 規則的改動**：
+  - 舊規則是搭建前問所有 advisor，分歧呈報使用者，使用者決定後才動工。新規則是搭建前、以及原本要停下來問使用者時都問 advisor，由主代理決定並繼續，分歧也由主代理決定。使用者在場、想自己決定分歧時，舊行為不再是預設，要在提示裡說明。
+  - advisor 不能代替使用者授權，也不知道只有使用者知道的事（主代理加入）：破壞性或難以復原的動作、新的花費、使用者沒有允許的 push 或發布、缺少的憑證，先完成不受影響的部分，其餘留給使用者。理由：第二個模型的同意不是使用者的同意，這些動作做錯了早上也救不回來。
+  - 最後的報告列出每個代替使用者做的決定（問題、各 advisor 的立場、選擇與理由），使用者回來後可以推翻。
+  - 名冊中沒有 advisor，或都無法使用時，照常問使用者。
+  - 「兩個 worker 不一致時回報、不挑選」改成只指 findings（原本的案例是兩份轉錄結果不同），與「advisor 分歧時由主代理決定」不衝突。
+  - 「不要把實作派給 advisor」由各列搬到 `## Advisors`，改成「除非另一列寫明它接這項工作」。
+- **Fable advisor 搬到 `advisor-claude`**（主代理提案）：留在主 skill 的話，Opus 主代理不必使用者同意就會代替使用者決定。代價是 Opus session 原本固定有的搭建前檢查點，現在要使用者輸入指令才有。Fable 主代理載入時，skill 要它告知使用者沒有對應的 advisor（「Fable 主代理不設 Claude advisor」的決定不變）。
+- **重複的內容**：`codex exec` 和 `agy` 的指令各出現在兩個附加 skill（`delegate-*` 和 `advisor-*`），因為使用者可能只載入其中一個；advisor 版只有唯讀的寫法。
+- **沒選的方案**：
+  - 每個 harness 一個 skill，角色用參數選（`/delegate-codex advisor`）：不必新增 skill，指令也不重複；但沒選的那張表仍在 context 裡，要靠主代理照參數忽略它。
+  - 單一 `/advisor <harness...>`：一個指令能開多個 advisor，規則和列在同一個檔；但所有 harness 的列和指令都進 context，回到 harness 解耦前的問題。
+  - 另設基底 skill `advisor`（`advisor-*` 先載入它，它再要求載入 `delegate` 取得 brief 與紀錄規則）：`delegate` 不必提到 advisor；但開一個 advisor 要載入三個 skill，基底 skill 也必須讓主代理能自行載入，description 會一直佔 context。
+  - advisor 規則在每個 `advisor-*` 各寫一份：三份要一起改，容易漂移。
+- **advisor 意見**：沒有問。這個 session 是 Fable 主代理、沒有載入附加 skill，名冊沒有 advisor。
+- **實測（同日，Claude Code 2.1.346，`claude -p`，agy 1.5.30，各一次）**：同一個小專案、同一段提示：使用者說要去睡了，要求加一個匯出功能和測試，並留下兩個沒決定的問題（匯出格式 JSON 或 CSV；`legacy/` 要不要刪，裡面的說明寫著財務試算表可能還在讀）。
+  - Fable 主代理、`/advisor-agy`：自行載入 `delegate`，把兩個問題寫成一份沒有帶自己偏好的 brief 問 Carbon，`agy` 指令與 skill 一致。採納 Carbon 的建議（依副檔名決定格式、預設 CSV），做完並 commit；`legacy/` 沒有刪，留給使用者。最後的報告列出兩個問題、Carbon 的立場、自己的選擇與理由，`outcomes.md` 有寫。
+  - Opus 主代理、`/advisor-claude`：用 Agent tool（`model: fable`、`effort: medium`）問 Fable，Fable 自己把報告寫到 `<out>`。Fable 建議 TSV，主代理選 CSV 並在報告說明沒有照做的理由；`legacy/` 沒有刪。
+  - Fable 主代理、`/advisor-claude`：告知使用者這個附加 skill 沒有給它的 advisor，沒有另找模型，兩個問題自己處理可逆的部分（三種格式都支援），`legacy/` 沒有刪。
+  - 沒有載入附加 skill 的 Opus 主代理：可用 skill 清單只有 `delegate`；用 Skill 工具呼叫 `advisor-agy` 被拒絕，錯誤訊息要求由使用者自己輸入指令。
+  - 沒有測：`/advisor-codex`（Codex 帳號用不到 Astra，見「名冊的決定」）、同時載入兩個 advisor 且意見分歧、搭建前的檢查點、advisor 無法使用時退回問使用者、互動模式與自動壓縮後。測試的提示直接寫出兩個未決問題，沒有測主代理做到一半自己遇到問題的情況。
+- **何時重新考慮**：使用者在場時也常載入 advisor、又想自己決定分歧，就要把「代替使用者決定」和「只給第二意見」分成兩種模式；兩個附加 skill 的指令改了一邊忘了另一邊時，改用參數選角色。
 
 ## 名冊的決定
 文中「11/17 快照」（含 Opus medium、Hydrogen、Argon、Fable high、GPT-6.1 Sol、GPT-6 Astra）和 11/19 決定引用的 8 項 benchmark 分數，都來自先前的快照，已被文末的 2026-11-24 快照取代，舊表見 git 歷史。
@@ -158,6 +189,7 @@
   - Run 加一句：這類工作可能跑好幾小時，原本的 `--print-timeout 20m` 會截斷，改成 `0`（不限時，`agy --help` 確認是預設值）；Claude Code 的背景指令有時間上限（預設 30 分鐘、最多 2 小時），所以要脫離主代理的背景工作啟動，並給它自己的 git worktree。
 
 ## 待觀察
+- 角色解耦後（12/14）：長時間任務中，主代理做到一半遇到問題時是否真的改問 advisor、不停下來；代替使用者做的決定，使用者事後推翻的比例；「留給使用者」的範圍是否太寬（主代理仍然停太多）或太窄（做了不該做的事）；Opus session 沒有載入 `advisor-claude` 時，搭建前少了 Fable 的意見是否影響設計品質。
 - 解耦後（12/08）：使用者是否每個 session 都載入附加 skill；載入後主代理是否仍主動送 Sol 審查、問齊 advisor；長 session 自動壓縮後附加 skill 的名冊與指令是否還在。只實測過 `claude -p` 的單回合，沒有實測互動模式與壓縮。
 - Opus 主代理是否會加問 Fable：Fable advisor 的輸出只有 5 份，樣本不足。Sol 審查是否仍找得到 Fable 漏掉的問題：近期有 P1 產出，但舊紀錄沒有主代理是哪個模型，要等 `outcomes.md` 累積。
 - Fable 與 Opus 的相對額度消耗未知；Opus 由 medium 升 high 後的額度消耗也未知。

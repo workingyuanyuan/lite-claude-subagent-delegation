@@ -1,16 +1,15 @@
 ---
 name: delegate-agy
-description: Add agy (Gemini) workers to the delegate skill's roster for this session.
+description: Add an agy (Gemini) subagent to the delegate skill's roster for this session.
 disable-model-invocation: true
 ---
 
 # Delegate add-on: agy
 
-The user has made these workers available for the rest of this session. Load the delegate skill if you have not, add these rows to its roster, and follow its rules.
+The user has made this subagent available for the rest of this session. Load the delegate skill if you have not, add this row to its roster, and follow its rules.
 
 | Model ID | Effort | Task fit |
 | --- | --- | --- |
-| `gemini-4-carbon-medium` | in ID | Advisor: design discussion and second opinions. Do not send it implementation work. |
 | `gemini-4-neon-medium` | in ID | Audio or video judgment: pacing, audio–picture sync, defects, non-speech sound, rating against a spec. Performance and size optimization. |
 
 ## Run

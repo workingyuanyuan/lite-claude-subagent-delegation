@@ -1,17 +1,17 @@
 ---
 name: delegate-codex
-description: Add Codex (GPT) workers to the delegate skill's roster for this session.
+description: Add Codex (GPT) subagents to the delegate skill's roster for this session.
 disable-model-invocation: true
 ---
 
 # Delegate add-on: Codex
 
-The user has made these workers available for the rest of this session. Load the delegate skill if you have not, add these rows to its roster, and follow its rules.
+The user has made these subagents available for the rest of this session. Load the delegate skill if you have not, add these rows to its roster, and follow its rules.
 
 | Model ID | Effort | Task fit |
 | --- | --- | --- |
 | `gpt-6.2-sol` | `medium` | Review of merge-bound code you wrote, before you deliver it, including large or risky diffs; non-merged backend work: repro scripts, load tests, one-off tools, backend investigation. |
-| `gpt-6.3-astra` | `medium` | Advisor: design discussion and second opinions; root-cause hypotheses before you act. End-to-end from-scratch builds, including frontend visuals and 3D interaction; cross-architecture or engine migrations and refactors. |
+| `gpt-6.3-astra` | `medium` | End-to-end from-scratch builds, including frontend visuals and 3D interaction; cross-architecture or engine migrations and refactors. |
 
 ## Run
 
