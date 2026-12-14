@@ -95,7 +95,7 @@ Before delivering a design or merge-bound code, and whenever delegating would sa
 | 模型 | effort | 適用工作 |
 | --- | --- | --- |
 | `gpt-6.2-sol` | `medium` | 要 merge 的程式碼交付前的 code review，含大型或高風險 diff；不 merge 的後端工作 |
-| `gpt-6.2-astra` | `medium` | Advisor：搭建前的設計討論與第二意見；動手前的根因假設；不接實作 |
+| `gpt-6.3-astra` | `medium` | Advisor：搭建前的設計討論與第二意見；動手前的根因假設。從零到一的端到端開發（含前端視覺、3D 互動）；跨架構或跨引擎的遷移與重構 |
 
 `delegate-agy`：
 

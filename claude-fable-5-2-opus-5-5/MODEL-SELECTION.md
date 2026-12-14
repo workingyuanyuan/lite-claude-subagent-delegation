@@ -66,6 +66,13 @@
   - advisor 意見：三位都同意 Neon 接 Gemini 的 advisor 席位（Astra 要求先實測）。分歧：Argon 的去留（Astra 留作 Neon 額度用完時的備援；Argon、Neon 主張移出名冊）、Hydrogen 的去留（Astra 兩列都留到 Neon 通過實測；Argon 留 medium 做抽取；Neon 全刪）。由使用者決定。
 - **Gemini 的 advisor 席位由 Neon 換成 Carbon medium**（2026-11-24，使用者決定）：`agy` 開始支援 Gemini 4 Carbon，它是 Gemini 對標 Fable、Astra 的旗艦模型（使用者提供）。Carbon 只當 advisor，不接實作；Neon 保留媒體抽取與判斷、機械性編輯（機械性編輯同日稍後移給 Opus high，見下）。新快照中 Carbon medium 的 Overall（50.9）、Agentic（59.2）、Coding（40.9）高於 Neon medium（50.0、53.8、38.2），Knowledge（58.2 對 60.8）、Comprehension（29.6 對 32.8）較低；Economy 是 7.1 對 43.4，所以不讓 Carbon 接 Neon 的大量任務。這次沒有再問 advisor。
 - **Sol 只留 medium 一列，承接原 Sol high 的工作；Astra 只當 advisor，不接執行實作**（2026-11-19，使用者決定）：Astra 的額度消耗比 Sol 高很多（使用者提供），所以即使 Astra medium 在 6 項高於 Sol medium（Frontier Code 2.0 42.2 對 38.3、Terminal-Bench-Science 74.8 對 60.5），大型或高風險 diff 的審查仍交給 Sol medium。GPT-6.2 Sol medium 在 Frontier Code 2.0（38.3 對 35.1）、Terminal-Bench 4.0（56.1 對 51.5）、Terminal-Bench-Science（60.5 對 46.2）、AutomationBench（40.2 對 33.2）高於 11/17 快照的 GPT-6.1 Sol high，其餘 4 項略低（差 0.9 到 2.8）。Astra、Neon 曾建議把原 Sol high 的工作交給 Astra medium，Argon 建議保留 Sol high；使用者因額度不採。
+- **Astra 換成 GPT-6.3，開放兩類實作**（2026-12-14，使用者決定，推翻上一條 11/19 的「Astra 不接實作」；沒有問 advisor）：
+  - 依據：早期測試者的評價（使用者提供）：「從零到一端到端交付」與「跨架構/引擎重構」的工程主力，能獨立推進從前端視覺/3D 互動設計到萬行級複雜系統落地的全鏈路開發，產出可直接合併。沒有 GPT-6.3 的 benchmark 分數。
+  - 列中加入：從零到一的端到端開發（含前端視覺、3D 互動）；跨架構或跨引擎的遷移與重構。advisor 的部分不變。其他大型實作仍歸 Opus high（現有架構內、吃滿主代理 context 的程式碼）；要 merge 的產出照樣在交付前送 Sol 審查，委派結果仍視為未驗證。
+  - 沒寫進列：「可直接合併」（是否 merge 由主代理判斷，同 Neon 的決定）、「萬行級」（規模已由「端到端」涵蓋）。
+  - Run 加一句：建置或遷移可能跑好幾小時，給它自己的 git worktree，並脫離主代理的背景工作啟動（同 Neon 的優化工作）。
+  - 額度：11/19 不讓 Astra 實作的理由是它的額度消耗比 Sol 高很多；GPT-6.3 的消耗未知。
+  - 實測（同日，codex-cli 0.177.4）：`gpt-6.3-astra`、`gpt-6.2-astra`、`gpt-6.2-sol` 都回 `not supported when using Codex with a ChatGPT account`，`gpt-6-luna` 正常；`~/.codex/models_cache.json` 只列出 GPT-Reserve、GPT-6-Luna、GPT-5.6 Terra/Luna。目前登入的 Codex 帳號用不到 Sol 和 Astra，ID `gpt-6.3-astra` 依命名慣例推得，還沒跑通。
 - **Opus 主代理加 Fable 5.2 medium 當第三位 advisor**（2026-11-17，使用者決定）：搭建前與 Astra、Carbon 一起平行、唯讀詢問，用 Agent tool（`model: fable`、`effort: medium`）。Fable medium 在 11/17 快照除 GDP.pdf 外都高於 Opus medium；對新快照的 Opus high 也在 6 項較高（GDP.pdf、Terminal-Bench 4.0 較低）。是比主代理強的模型給意見，不是同模型的第二意見。只當 advisor，不接實作。尚未實測。
 - **Fable 主代理不設 Claude advisor**（主代理提案，11/17 Astra、Argon 意見一致）：另一個 Fable 是同模型的第二意見，只剩隔離 context 的價值（前一版「不設 Opus advisor」的理由相同）。Opus 多數項目低於 Fable medium，又同屬 Claude，不如 GPT、Gemini 能提供不同家族的觀點。
 - **機械性任務改由 Opus high subagent 承接，Neon 不再接**（2026-11-24，使用者決定；2026-12-10 改由 Haiku xHigh 承接，見下）：
@@ -157,6 +164,7 @@
 - Carbon 的額度消耗未知（Economy 7.1，全表最低）；設計意見品質見 11/29 回顧，12 次都正常。
 - Neon 的媒體判斷品質未實測：benchmark 沒有衡量這一項。便宜的試法是用委派紀錄裡的一個媒體判斷任務讓 Neon 重跑，和 Argon 當時的結果比對。品質不如 Argon 時，重新討論是否把 Argon 加回來。
 - Sol medium 審查大型或高風險 diff 的品質未實測；GPT-6.2 Sol high 沒有分數。
+- GPT-6.3 Astra（2026-12-14 開放實作）：ID 還沒跑通（Codex 帳號問題，見「名冊的決定」）；建置與遷移的產出能 merge 的比例、Sol 審查的發現數、額度消耗。消耗過高時退回只當 advisor。
 - Haiku xHigh（2026-12-10 加入）：是否真的接到機械性與大量處理的工作、腳本驗收的通過率、主代理接手重做的比例。品質不足時退回 Opus high，或比較 Sonnet。
 - 機械性任務改派 Opus high 後（2026-12-10 已改派 Haiku）：主代理確實有委派（11/23 那週 Opus 26 份輸出），但內容多是依來源寫作，不是機械性編輯。Claude 額度是否因此吃緊未知；codex 空輸出在 11/24 之後只再出現 2 份，觀察期只有 5 天。Claude 額度吃緊時，重新比較成本較低的 Sonnet high。
 - 11/29 加入的規則尚未實測：批次是否先試跑並在額度錯誤時停送、`outcomes.md` 是否有寫、Agent tool worker 是否自己存報告、Sol 審查開頭的工具失敗聲明是否減少。
