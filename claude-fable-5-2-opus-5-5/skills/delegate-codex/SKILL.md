@@ -4,9 +4,7 @@ description: Add Codex (GPT) subagents to the delegate skill's roster for this s
 disable-model-invocation: true
 ---
 
-# Delegate add-on: Codex
-
-The user has made these subagents available for the rest of this session. Load the delegate skill if you have not, add these rows to its roster, and follow its rules.
+Load the delegate skill if you have not, and add these rows to its roster.
 
 | Model ID | Effort | Task fit |
 | --- | --- | --- |
@@ -17,11 +15,10 @@ The user has made these subagents available for the rest of this session. Load t
 
 Write the command in the syntax of the shell you are running (bash or PowerShell):
 
-`codex exec -m <model> -c model_reasoning_effort="<effort>" -s <read-only|workspace-write> -o <out> -`, brief on stdin.
+`codex exec -m <model> -c model_reasoning_effort="<effort>" -s <read-only|workspace-write> [-C <worktree>] -o <out> -`, brief on stdin.
 
 - Use `run_in_background` for long runs.
 - An empty `<out>` means the run failed.
 - Review through `codex exec` with the diff range in the brief; `codex review` rejects `-m`.
 - Tests that write temp files fail under `read-only`: run them yourself and put the results in the brief.
-- Give a parallel writer its own git worktree with `-C <worktree>`.
 - A build or migration can take hours: give it its own git worktree and start it detached so it outlives the background-command time limit.

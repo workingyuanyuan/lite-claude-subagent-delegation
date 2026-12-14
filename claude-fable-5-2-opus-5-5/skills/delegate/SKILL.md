@@ -1,6 +1,6 @@
 ---
 name: delegate
-description: Delegate work to subagents when it saves context or improves quality — large merge-bound implementation, mechanical edits. Also how to keep a task moving when the user says they are away.
+description: Delegate work to subagents when it saves context or improves quality — large merge-bound implementation, mechanical edits, or when the user says they are away.
 ---
 
 Delegate only when checking the result costs less than doing the work. Do not delegate evidence-backed research reports, or a chain of dependent steps that fits in your context. Treat every result as unverified.
@@ -16,13 +16,13 @@ This roster is for a Claude Fable 5.2 or Claude Opus 5.5 main agent. If you are 
 
 ## Advisors
 
-Advisors are rows the user adds as advisors; with none, skip this section. Ask them in parallel and read-only. Do not send an advisor implementation work unless another row lists it for that.
+With no Advisor row, skip this section. Ask advisors in parallel and read-only. Do not send an advisor implementation work unless another row lists it for that.
 
 Before building from a new design (a new project, feature, or redesign; not small changes), ask every advisor. Report adopted points and disagreements to the user, and build only after the user decides the disagreements.
 
 ## Away mode
 
-Off by default. It starts only when the user says they are away from the computer or going to sleep, and ends with their next message.
+Off by default. It starts only when the user says they are away or going to sleep, and ends with their next message.
 
 While it is on, do not stop for the user: keep going until the task is done. Put each question you would have asked them to every advisor, weigh the answers against what the user has told you and the evidence you have, and decide as the user most likely would; where advisors disagree, the choice is yours. With no advisor reachable, decide alone. Leave for the user only a step that cannot be undone or that needs something only they have, such as a sign-in, and do the rest. In your final report, list each decision made for the user: the question, each advisor's position, your choice and why.
 

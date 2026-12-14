@@ -4,9 +4,7 @@ description: Add a Claude advisor (Fable for an Opus main agent, Opus for a Fabl
 disable-model-invocation: true
 ---
 
-# Advisor add-on: Claude
-
-The user has made this advisor available for the rest of this session. Load the delegate skill if you have not, add the row for your model to its roster as an advisor, and follow its rules.
+Load the delegate skill if you have not, and add the row for your model to its roster.
 
 | Model ID | Effort | Task fit |
 | --- | --- | --- |

@@ -4,9 +4,7 @@ description: Add an agy (Gemini) subagent to the delegate skill's roster for thi
 disable-model-invocation: true
 ---
 
-# Delegate add-on: agy
-
-The user has made this subagent available for the rest of this session. Load the delegate skill if you have not, add this row to its roster, and follow its rules.
+Load the delegate skill if you have not, and add this row to its roster.
 
 | Model ID | Effort | Task fit |
 | --- | --- | --- |

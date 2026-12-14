@@ -4,9 +4,7 @@ description: Add an agy (Gemini) advisor to the delegate skill's roster for this
 disable-model-invocation: true
 ---
 
-# Advisor add-on: agy
-
-The user has made this advisor available for the rest of this session. Load the delegate skill if you have not, add this row to its roster as an advisor, and follow its rules.
+Load the delegate skill if you have not, and add this row to its roster.
 
 | Model ID | Effort | Task fit |
 | --- | --- | --- |

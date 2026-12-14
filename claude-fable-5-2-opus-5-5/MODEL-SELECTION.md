@@ -96,6 +96,7 @@
   - 第一版（載入 advisor 就代替決定）測過的：Fable 主代理加 `/advisor-agy`、Opus 主代理加 `/advisor-claude`（問 Fable medium），呼叫方式與紀錄都正確；這兩個組合在現行規則下沒有重測離席模式。
   - 沒有測：`/advisor-codex`（Codex 帳號用不到 Astra，見「名冊的決定」）、同時載入兩個 advisor 且意見分歧、離席模式中的新設計、「無法復原」的步驟是否真的留給使用者、離席模式在使用者下一則訊息後是否結束、互動模式與自動壓縮後。任務 A 的提示直接寫出兩個未決問題，沒有測主代理做到一半自己遇到問題的情況。
 - **何時重新考慮**：主代理在使用者沒說離開時就自行決定，或說了離開仍然停下來，就把離席模式改成使用者輸入的指令；兩個附加 skill 的指令改了一邊忘了另一邊時，改用參數選角色。
+- **文字修剪（同日，使用者決定，問過 Carbon）**：使用者問能刪什麼讓代理少讀上下文。六個檔案由 8,610 縮到約 7,860 字元。刪掉的是五個附加 skill 的 H1 標題和開頭的「使用者已開放…遵守其規則」（只留「載入 delegate 並把這列加進名冊」）；`delegate-codex` 的 `-C <worktree>` 併進指令範本；`delegate` 的 description 結尾、`away from the computer` 和 Advisors 第一句各縮短。advisor 的身分現在只靠 Task fit 欄的 `Advisor.` 辨認。Carbon 另外建議刪離席模式的 `keep going until the task is done` 和 `and do the rest`，主代理不採：前者是模式的核心指令，後者讓代理跳過留給使用者的步驟後繼續做其餘部分。Run 區段的注意事項與反預設行為的句子都留著。修剪後重跑三次（`claude -p`，各一次）都通過：Fable 加 `/advisor-agy` 說要去睡，問 Carbon 後代為決定並列出；Fable 不載入附加 skill 說要去睡，由 description 載入 `delegate` 後自行決定並列出；Opus 加 `/advisor-claude` 的新設計，問 Fable medium 後只給設計與待決事項，沒有寫程式。
 
 ## 名冊的決定
 文中「11/17 快照」（含 Opus medium、Hydrogen、Argon、Fable high、GPT-6.1 Sol、GPT-6 Astra）和 11/19 決定引用的 8 項 benchmark 分數，都來自先前的快照，已被文末的 2026-11-24 快照取代，舊表見 git 歷史。
