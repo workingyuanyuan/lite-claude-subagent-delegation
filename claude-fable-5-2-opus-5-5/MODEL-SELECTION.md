@@ -98,6 +98,25 @@
 - **何時重新考慮**：主代理在使用者沒說離開時就自行決定，或說了離開仍然停下來，就把離席模式改成使用者輸入的指令；兩個附加 skill 的指令改了一邊忘了另一邊時，改用參數選角色。
 - **文字修剪（同日，使用者決定，問過 Carbon）**：使用者問能刪什麼讓代理少讀上下文。六個檔案由 8,610 縮到約 7,860 字元。刪掉的是五個附加 skill 的 H1 標題和開頭的「使用者已開放…遵守其規則」（只留「載入 delegate 並把這列加進名冊」）；`delegate-codex` 的 `-C <worktree>` 併進指令範本；`delegate` 的 description 結尾、`away from the computer` 和 Advisors 第一句各縮短。advisor 的身分現在只靠 Task fit 欄的 `Advisor.` 辨認。Carbon 另外建議刪離席模式的 `keep going until the task is done` 和 `and do the rest`，主代理不採：前者是模式的核心指令，後者讓代理跳過留給使用者的步驟後繼續做其餘部分。Run 區段的注意事項與反預設行為的句子都留著。修剪後重跑三次（`claude -p`，各一次）都通過：Fable 加 `/advisor-agy` 說要去睡，問 Carbon 後代為決定並列出；Fable 不載入附加 skill 說要去睡，由 description 載入 `delegate` 後自行決定並列出；Opus 加 `/advisor-claude` 的新設計，問 Fable medium 後只給設計與待決事項，沒有寫程式。
 
+## Codex 復用後的實測與修正（2026-12-15）
+
+使用者續訂 ChatGPT Pro，要主代理（Opus 5.5）測 `/delegate-codex`，同時載入 `/advisor-codex`。codex-cli 0.177.4，aruru-x3d。
+
+- **跑通**：`gpt-6.2-sol`、`gpt-6.3-astra` 都能用。測試前 `~/.codex/models_cache.json` 沒列出這兩個 ID，第一次呼叫時 token 過期（記錄出現 `401 token_expired`），codex 自動更新 token 與模型清單後照常回答。冒煙測試（README 的標題與行數）兩個都答對。
+- **實際任務**：Sol medium 審查 `HEAD~2..HEAD`（98 秒，6 點）；Astra medium 當 advisor，回答同時載入 `delegate-codex` 與 `advisor-codex` 等組合是否有問題（85 秒）。引用的行號主代理都用 `sed` 核對過，全部屬實。
+- **採納（使用者決定）**：
+  - `delegate` 的 Brief and integrate 寫「worker 結論分歧時呈報、不自己選」，和離席模式的「advisor 分歧時由你決定」衝突（Astra）。→ 加「unless away mode is on」。
+  - `## Advisors` 的「使用者決定分歧後才動工」沒排除離席模式（Sol）。→ 加「(in away mode, you decide them)」，離席模式的「advisor 分歧由你決定」擴大到 worker。
+  - Sol 的列寫「merge-bound code you wrote」，主代理可能不送審 worker 寫的程式碼，和「要 merge 的產出照樣送 Sol 審查」不符（Astra）。→ 改成「yours or a worker's」。
+  - 同一秒對同一模型委派兩次時紀錄檔名相同（Astra）。→ 同 stem 的檔案已存在時 stem 加 `-2`、`-3`（以 stem 判斷，第二次委派才不會在第一次的輸出還沒寫出時沿用它的 out 路徑）。
+  - 修改後送 Sol 審查（同日），採納 3 點：檔名改以 stem 判斷、搭建前的例外寫明由主代理決定、離席模式明寫 worker 分歧也由主代理決定。沒採納：把 Sol 審查從名冊的適用工作改成交付前的必要步驟，這改變「名冊由主代理判斷」的設計，要使用者決定。
+- **沒採納**：
+  - 「away」可能被理解成不在家（Sol）：牽強，使用者實際的講法是要去睡了。
+  - `## Run` 加「用提供該列的 skill 的指令」（Astra）：兩個 Run 區段都在 context，Task fit 已區分角色，先不改。
+  - 離席模式授權邊界（Sol，high）、`-C <worktree>` 看起來可省略（Sol）、本文件 63、69 行與現行文字不完全一致（Sol）：使用者沒選，未改。
+- **實測（同日，`claude -p`，Opus 主代理，一次，用的是 Sol 二審前的第一版文字）**：`/advisor-agy` 加「我要去睡了。有問題就詢問其他代理的第二意見。」，任務是把 15 行的 `budget.py` 改版成可安裝的 CLI 套件（新設計）。先寫設計草案問 Carbon，沒有停下來等使用者就動工，做完再請 Carbon 審查程式碼並修正，報告列出 5 個代替使用者做的決定與 Carbon 的立場。只有一位 advisor，沒有測到分歧時的選擇。
+- **沒有測**：advisor 或 worker 意見分歧時的離席模式、Sol 是否會審 worker 寫的程式碼、紀錄檔名重複；Astra 實作（建置、遷移）還沒派過。
+
 ## 名冊的決定
 文中「11/17 快照」（含 Opus medium、Hydrogen、Argon、Fable high、GPT-6.1 Sol、GPT-6 Astra）和 11/19 決定引用的 8 項 benchmark 分數，都來自先前的快照，已被文末的 2026-11-24 快照取代，舊表見 git 歷史。
 - **要 merge 的程式碼由主代理寫，寫完由 Sol 審查。** 最初的依據是 2026-10-25 快照：Opus 5.5 在 Frontier Code 1.1（衡量寫出可 merge 程式碼的能力）得分最高（54.6）；GPT 模型後端能力強、擅長 review。快照沒有衡量 review 品質的項目，Fable 當主代理時 Sol 審查的價值尚未實測。
@@ -114,7 +133,7 @@
   - 沒寫進列：「可直接合併」（是否 merge 由主代理判斷，同 Neon 的決定）、「萬行級」（規模已由「端到端」涵蓋）。
   - Run 加一句：建置或遷移可能跑好幾小時，給它自己的 git worktree，並脫離主代理的背景工作啟動（同 Neon 的優化工作）。
   - 額度：11/19 不讓 Astra 實作的理由是它的額度消耗比 Sol 高很多；GPT-6.3 的消耗未知。
-  - 實測（同日，codex-cli 0.177.4，aruru-x3d 與 msi 結果相同）：`gpt-6.3-astra`、`gpt-6.2-astra`、`gpt-6.2-sol` 都回 `not supported when using Codex with a ChatGPT account`，`gpt-6-luna` 正常；`~/.codex/models_cache.json` 只列出 GPT-Reserve、GPT-6-Luna、GPT-5.6 Terra/Luna。目前登入的 Codex 帳號用不到 Sol 和 Astra，ID `gpt-6.3-astra` 依命名慣例推得，還沒跑通。
+  - 實測（同日，codex-cli 0.177.4，aruru-x3d 與 msi 結果相同）：`gpt-6.3-astra`、`gpt-6.2-astra`、`gpt-6.2-sol` 都回 `not supported when using Codex with a ChatGPT account`，`gpt-6-luna` 正常；`~/.codex/models_cache.json` 只列出 GPT-Reserve、GPT-6-Luna、GPT-5.6 Terra/Luna。目前登入的 Codex 帳號用不到 Sol 和 Astra，ID `gpt-6.3-astra` 依命名慣例推得，還沒跑通。12/15 使用者續訂 ChatGPT Pro 後兩個 ID 都跑通，見「Codex 復用後的實測與修正」。
 - **Opus 主代理加 Fable 5.2 medium 當第三位 advisor**（2026-11-17，使用者決定）：搭建前與 Astra、Carbon 一起平行、唯讀詢問，用 Agent tool（`model: fable`、`effort: medium`）。Fable medium 在 11/17 快照除 GDP.pdf 外都高於 Opus medium；對新快照的 Opus high 也在 6 項較高（GDP.pdf、Terminal-Bench 4.0 較低）。是比主代理強的模型給意見，不是同模型的第二意見。只當 advisor，不接實作。尚未實測。
 - **Fable 主代理不設 Claude advisor**（主代理提案，11/17 Astra、Argon 意見一致；2026-12-14 使用者推翻，Fable 主代理改由 `advisor-claude` 問 Opus high，見「角色解耦與離席模式」）：另一個 Fable 是同模型的第二意見，只剩隔離 context 的價值（前一版「不設 Opus advisor」的理由相同）。Opus 多數項目低於 Fable medium，又同屬 Claude，不如 GPT、Gemini 能提供不同家族的觀點。
 - **機械性任務改由 Opus high subagent 承接，Neon 不再接**（2026-11-24，使用者決定；2026-12-10 改由 Haiku xHigh 承接，見下）：
@@ -217,7 +236,7 @@
 - Carbon 的額度消耗未知（Economy 7.1，全表最低）；設計意見品質見 11/29 回顧，12 次都正常。
 - Neon 的媒體判斷品質未實測：benchmark 沒有衡量這一項。便宜的試法是用委派紀錄裡的一個媒體判斷任務讓 Neon 重跑，和 Argon 當時的結果比對。品質不如 Argon 時，重新討論是否把 Argon 加回來。
 - Sol medium 審查大型或高風險 diff 的品質未實測；GPT-6.2 Sol high 沒有分數。
-- GPT-6.3 Astra（2026-12-14 開放實作）：ID 還沒跑通（Codex 帳號問題，見「名冊的決定」）；建置與遷移的產出能 merge 的比例、Sol 審查的發現數、額度消耗。消耗過高時退回只當 advisor。
+- GPT-6.3 Astra（2026-12-14 開放實作，12/15 ID 跑通）：建置與遷移的產出能 merge 的比例、Sol 審查的發現數、額度消耗。消耗過高時退回只當 advisor。
 - Haiku xHigh（2026-12-10 加入）：是否真的接到機械性與大量處理的工作、腳本驗收的通過率、主代理接手重做的比例。品質不足時退回 Opus high，或比較 Sonnet。
 - 機械性任務改派 Opus high 後（2026-12-10 已改派 Haiku）：主代理確實有委派（11/23 那週 Opus 26 份輸出），但內容多是依來源寫作，不是機械性編輯。Claude 額度是否因此吃緊未知；codex 空輸出在 11/24 之後只再出現 2 份，觀察期只有 5 天。Claude 額度吃緊時，重新比較成本較低的 Sonnet high。
 - 11/29 加入的規則尚未實測：批次是否先試跑並在額度錯誤時停送、`outcomes.md` 是否有寫、Agent tool worker 是否自己存報告、Sol 審查開頭的工具失敗聲明是否減少。

@@ -8,7 +8,7 @@ Load the delegate skill if you have not, and add these rows to its roster.
 
 | Model ID | Effort | Task fit |
 | --- | --- | --- |
-| `gpt-6.2-sol` | `medium` | Review of merge-bound code you wrote, before you deliver it, including large or risky diffs; non-merged backend work: repro scripts, load tests, one-off tools, backend investigation. |
+| `gpt-6.2-sol` | `medium` | Review of merge-bound code, yours or a worker's, before you deliver it, including large or risky diffs; non-merged backend work: repro scripts, load tests, one-off tools, backend investigation. |
 | `gpt-6.3-astra` | `medium` | End-to-end from-scratch builds, including frontend visuals and 3D interaction; cross-architecture or engine migrations and refactors. |
 
 ## Run

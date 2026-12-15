@@ -97,7 +97,7 @@ Before delivering a design or merge-bound code, and whenever delegating would sa
 
 載入後，這些模型加入主代理的名冊直到 session 結束，主代理依自己的判斷使用。沒有載入時，主代理只用主 skill 的名冊。附加 skill 的 description 不佔 context。
 
-載入 advisor 之後，新專案、新功能或改版開始搭建前，主代理會平行、唯讀地詢問名冊中所有 advisor，把採納點與分歧呈報使用者，分歧由使用者決定後才動工。
+載入 advisor 之後，新專案、新功能或改版開始搭建前，主代理會平行、唯讀地詢問名冊中所有 advisor，把採納點與分歧呈報使用者，分歧由使用者決定後才動工（離席模式除外）。
 
 ## 離席模式
 
@@ -110,7 +110,7 @@ Before delivering a design or merge-bound code, and whenever delegating would sa
 使用者傳來下一則訊息時結束。開啟期間：
 
 - 主代理不停下來等使用者，一直做到任務完成。
-- 原本要問使用者的問題，改成問名冊中所有 advisor；主代理權衡回答、使用者說過的話和手上的證據，依使用者最可能的選擇決定。advisor 意見分歧時由主代理決定。
+- 原本要問使用者的問題，改成問名冊中所有 advisor；主代理權衡回答、使用者說過的話和手上的證據，依使用者最可能的選擇決定。advisor 意見分歧時由主代理決定；搭建前的分歧與 worker 結論的分歧也一樣。
 - 名冊中沒有 advisor，或都無法使用時，主代理自己決定。
 - 只有做了就無法復原的步驟，以及需要使用者才有的東西（例如登入）的步驟留給使用者，其餘照做。
 - 主代理在最後的報告列出每個代替使用者做的決定：問題、各 advisor 的立場、選擇與理由。
@@ -130,7 +130,7 @@ Before delivering a design or merge-bound code, and whenever delegating would sa
 
 | 模型 | effort | 適用工作 |
 | --- | --- | --- |
-| `gpt-6.2-sol` | `medium` | 要 merge 的程式碼交付前的 code review，含大型或高風險 diff；不 merge 的後端工作 |
+| `gpt-6.2-sol` | `medium` | 要 merge 的程式碼（主代理或 worker 寫的）交付前的 code review，含大型或高風險 diff；不 merge 的後端工作 |
 | `gpt-6.3-astra` | `medium` | 從零到一的端到端開發（含前端視覺、3D 互動）；跨架構或跨引擎的遷移與重構 |
 
 `delegate-agy`：
@@ -148,7 +148,7 @@ Advisor（各由一個附加 skill 提供，只回答問題，不接實作）：
 | `advisor-claude` | Fable（Agent tool，Opus 主代理時） | `medium` | Advisor |
 | `advisor-claude` | Opus（Agent tool，Fable 主代理時） | `high` | Advisor |
 
-寫檔委派直接執行；只讀委派可平行，寫檔委派期間主代理不改同一工作目錄，平行寫檔用 git worktree。每次委派的 brief 與輸出存於 `~/.local/state/delegation-log/<專案>/`（專案是 git 根目錄的名稱），採納與驗收結果記在同一資料夾的 `outcomes.md`。批次委派先試跑一份，遇到額度錯誤就停送；某個模型無法使用時，主代理告知使用者一次後繼續。委派結果一律視為未驗證，主代理負責最終驗收與整合。
+寫檔委派直接執行；只讀委派可平行，寫檔委派期間主代理不改同一工作目錄，平行寫檔用 git worktree。每次委派的 brief 與輸出存於 `~/.local/state/delegation-log/<專案>/`（專案是 git 根目錄的名稱，檔名已存在時加 `-2`、`-3`），採納與驗收結果記在同一資料夾的 `outcomes.md`。批次委派先試跑一份，遇到額度錯誤就停送；某個模型無法使用時，主代理告知使用者一次後繼續。委派結果一律視為未驗證，主代理負責最終驗收與整合。
 
 ## 授權
 
