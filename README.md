@@ -123,7 +123,7 @@ Before delivering a design or merge-bound code, and whenever delegating would sa
 
 | 模型 | effort | 適用工作 |
 | --- | --- | --- |
-| Opus（Agent tool） | `high` | 要 merge 但大到會吃滿主代理 context 的程式碼，較小的由主代理自己寫 |
+| Opus（Agent tool） | `high` | 要 merge 但大到會吃滿主代理 context 的程式碼；Fable 主代理另加漏掉細節代價高、可驗證的細緻工作。其餘要 merge 的程式碼由主代理自己寫。brief 要寫明範圍上限 |
 | Haiku（Agent tool） | `xhigh` | 機械性編輯、大量文字或資料處理；只在 brief 給齊輸入、腳本能驗收時 |
 
 `delegate-codex`：
@@ -145,8 +145,8 @@ Advisor（各由一個附加 skill 提供，只回答問題，不接實作）：
 | --- | --- | --- | --- |
 | `advisor-codex` | `gpt-6.3-astra` | `medium` | Advisor；另加動手前的根因假設 |
 | `advisor-agy` | `gemini-4-carbon-medium` | ID 內 | Advisor |
-| `advisor-claude` | Fable（Agent tool，Opus 主代理時） | `medium` | Advisor |
-| `advisor-claude` | Opus（Agent tool，Fable 主代理時） | `high` | Advisor |
+| `advisor-claude` | Fable（Agent tool，Opus 主代理時） | `medium` | Advisor；另加卡關時的出路、替代方案，以及程式碼已經夠好時放行或再迭代的判斷 |
+| `advisor-claude` | Opus（Agent tool，Fable 主代理時） | `high` | Advisor；另加檢查計畫或成果漏掉的細節 |
 
 寫檔委派直接執行；只讀委派可平行，寫檔委派期間主代理不改同一工作目錄，平行寫檔用 git worktree。每次委派的 brief 與輸出存於 `~/.local/state/delegation-log/<專案>/`（專案是 git 根目錄的名稱，檔名已存在時加 `-2`、`-3`），採納與驗收結果記在同一資料夾的 `outcomes.md`。批次委派先試跑一份，遇到額度錯誤就停送；某個模型無法使用時，主代理告知使用者一次後繼續。委派結果一律視為未驗證，主代理負責最終驗收與整合。
 

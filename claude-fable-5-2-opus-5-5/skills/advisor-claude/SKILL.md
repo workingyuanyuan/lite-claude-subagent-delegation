@@ -8,5 +8,5 @@ Load the delegate skill if you have not, and add the row for your model to its r
 
 | Model ID | Effort | Task fit |
 | --- | --- | --- |
-| Agent tool `fable`, only when you are Opus | `medium` | Advisor. |
-| Agent tool `opus`, only when you are Fable | `high` | Advisor. |
+| Agent tool `fable`, only when you are Opus | `medium` | Advisor. Also a way out when you are stuck, alternative solutions, and a ship-or-iterate verdict on code that is already good enough. |
+| Agent tool `opus`, only when you are Fable | `high` | Advisor. Also a check for details your plan or result may have missed. |
