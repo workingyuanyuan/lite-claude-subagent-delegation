@@ -137,7 +137,7 @@
   - 刪 Argon：已是上一代模型。Neon medium 在 6 項高於 Argon medium（HLE-Diamond 63.6 對 42.5、Frontier Code 2.0 38.2 對 24.4、AA-Omniscience 57.9 對 49.0、GDP.pdf 32.8 對 25.6、AutomationBench 53.3 對 50.1、Terminal-Bench-Science 54.8 對 48.6），Argon 只在 AA-Briefcase（62.6 對 53.2）和 Terminal-Bench 4.0（55.1 對 54.5）較高。Argon 有獨立額度，`agy` 仍可用，但不在名冊。
   - advisor 意見：三位都同意 Neon 接 Gemini 的 advisor 席位（Astra 要求先實測）。分歧：Argon 的去留（Astra 留作 Neon 額度用完時的備援；Argon、Neon 主張移出名冊）、Hydrogen 的去留（Astra 兩列都留到 Neon 通過實測；Argon 留 medium 做抽取；Neon 全刪）。由使用者決定。
 - **Gemini 的 advisor 席位由 Neon 換成 Carbon medium**（2026-11-24，使用者決定）：`agy` 開始支援 Gemini 4 Carbon，它是 Gemini 對標 Fable、Astra 的旗艦模型（使用者提供）。Carbon 只當 advisor，不接實作；Neon 保留媒體抽取與判斷、機械性編輯（機械性編輯同日稍後移給 Opus high，見下）。新快照中 Carbon medium 的 Overall（50.9）、Agentic（59.2）、Coding（40.9）高於 Neon medium（50.0、53.8、38.2），Knowledge（58.2 對 60.8）、Comprehension（29.6 對 32.8）較低；Economy 是 7.1 對 43.4，所以不讓 Carbon 接 Neon 的大量任務。這次沒有再問 advisor。
-- **Gemini 的 advisor 席位由 Carbon 換回 Neon medium，Neon 的 subagent 列換成 Helium medium**（2026-12-20，使用者決定；沒有問 advisor）：Gemini 模型更新（使用者提供）。Helium 接手 Neon 列原本的工作（影音判斷、效能與體積優化），列的文字不變；Neon 只當 advisor。Helium 的 ID 是 `gemini-helium-medium`，不帶 `4`（`agy` 1.6.1 的 `agy models` 列出 low、medium、high、xhigh）；依「名冊每個模型只列一個 effort」用 medium。沒有 Helium 的分數。同日試跑遇到 `agy` 429（額度用完），還沒跑通。
+- **Gemini 的 advisor 席位由 Carbon 換回 Neon medium，Neon 的 subagent 列換成 Helium medium**（2026-12-20，使用者決定；沒有問 advisor）：Gemini 模型更新（使用者提供）。Helium 接手 Neon 列原本的工作（影音判斷、效能與體積優化），列的文字不變；Neon 只當 advisor。Helium 的 ID 是 `gemini-helium-medium`，不帶 `4`（`agy` 1.6.1 的 `agy models` 列出 low、medium、high、xhigh）；依「名冊每個模型只列一個 effort」用 medium。沒有 Helium 的分數。同日額度恢復後，用 skill 的指令各跑一次 `gemini-helium-medium`、`gemini-4-neon-medium`，都正常回覆。
 - **Sol 只留 medium 一列，承接原 Sol high 的工作；Astra 只當 advisor，不接執行實作**（2026-11-19，使用者決定）：Astra 的額度消耗比 Sol 高很多（使用者提供），所以即使 Astra medium 在 6 項高於 Sol medium（Frontier Code 2.0 42.2 對 38.3、Terminal-Bench-Science 74.8 對 60.5），大型或高風險 diff 的審查仍交給 Sol medium。GPT-6.2 Sol medium 在 Frontier Code 2.0（38.3 對 35.1）、Terminal-Bench 4.0（56.1 對 51.5）、Terminal-Bench-Science（60.5 對 46.2）、AutomationBench（40.2 對 33.2）高於 11/17 快照的 GPT-6.1 Sol high，其餘 4 項略低（差 0.9 到 2.8）。Astra、Neon 曾建議把原 Sol high 的工作交給 Astra medium，Argon 建議保留 Sol high；使用者因額度不採。
 - **Astra 換成 GPT-6.3，開放兩類實作**（2026-12-14，使用者決定，推翻上一條 11/19 的「Astra 不接實作」；沒有問 advisor）：
   - 依據：早期測試者的評價（使用者提供）：「從零到一端到端交付」與「跨架構/引擎重構」的工程主力，能獨立推進從前端視覺/3D 互動設計到萬行級複雜系統落地的全鏈路開發，產出可直接合併。沒有 GPT-6.3 的 benchmark 分數。
@@ -246,7 +246,7 @@
 - Opus 主代理是否會加問 Fable：Fable advisor 的輸出只有 5 份，樣本不足。Sol 審查是否仍找得到 Fable 漏掉的問題：近期有 P1 產出，但舊紀錄沒有主代理是哪個模型，要等 `outcomes.md` 累積。
 - Fable 與 Opus 的相對額度消耗未知；Opus 由 medium 升 high 後的額度消耗也未知。
 - Neon 換回 advisor 後（2026-12-20）的意見品質：Carbon 12 次都正常（見 11/29 回顧），Neon 的 advisor 輸出只有 11/17 那一次樣本。
-- Helium（2026-12-20 加入）：ID 是否跑通、影音判斷與效能優化的品質、額度消耗，都未實測。便宜的試法是用委派紀錄裡的一個媒體判斷任務讓 Helium 重跑，和 Neon 或 Argon 當時的結果比對。
+- Helium（2026-12-20 加入，ID 已跑通）：影音判斷與效能優化的品質、額度消耗，都未實測。便宜的試法是用委派紀錄裡的一個媒體判斷任務讓 Helium 重跑，和 Neon 或 Argon 當時的結果比對。
 - Sol medium 審查大型或高風險 diff 的品質未實測；GPT-6.2 Sol high 沒有分數。
 - GPT-6.3 Astra（2026-12-14 開放實作，12/15 ID 跑通）：建置與遷移的產出能 merge 的比例、Sol 審查的發現數、額度消耗。消耗過高時退回只當 advisor。
 - Haiku xHigh（2026-12-10 加入）：是否真的接到機械性與大量處理的工作、腳本驗收的通過率、主代理接手重做的比例。品質不足時退回 Opus high，或比較 Sonnet。
