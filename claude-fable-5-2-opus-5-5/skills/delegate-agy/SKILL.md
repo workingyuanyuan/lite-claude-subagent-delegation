@@ -8,7 +8,7 @@ Load the delegate skill if you have not, and add this row to its roster.
 
 | Model ID | Effort | Task fit |
 | --- | --- | --- |
-| `gemini-4-neon-medium` | in ID | Audio or video judgment: pacing, audio–picture sync, defects, non-speech sound, rating against a spec. Performance and size optimization. |
+| `gemini-helium-medium` | in ID | Audio or video judgment: pacing, audio–picture sync, defects, non-speech sound, rating against a spec. Performance and size optimization. |
 
 ## Run
 
