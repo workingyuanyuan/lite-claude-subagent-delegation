@@ -11,10 +11,15 @@
 ## 換成 Opus 5.6，Haiku 換成 Sonnet 5.6 high（2026-12-22）
 - **決定（使用者）**：另開版本，資料夾名稱只取 `opus-5-6`；Opus 5.5 全部換成 Opus 5.6（主代理、subagent、Fable 主代理的 advisor）；Haiku 5.5 xHigh 那一列換成 Sonnet 5.6 high。使用者沒有說明理由，也沒有問 advisor。
 - **改動**：主 skill 的主代理名稱，以及 `haiku`／`xhigh` 改成 `sonnet`／`high`。其他五個 skill 沒有寫 Claude 的版本號，內容不變。Opus 的 effort 維持 `high`。
-- **Sonnet 列的適用工作沿用 Haiku 的文字**（主代理決定）：包含「只在 brief 給齊輸入、腳本能驗收時」。這個限制當初是依 Haiku 的低分寫的，Sonnet 5.6 也許可以放寬，但沒有依據前先不改。
-- **沒有分數**：文末快照只有 Opus 5.5、Sonnet 5.5、Haiku 5.5，不能拿來評估 5.6。11/24「Sonnet 不進名冊」依據的是 Sonnet 5.5 的分數與成本，由這次決定取代。
+- **Sonnet 列放寬**（同日，看過文末 2026-12-22 快照後，主代理提案，使用者修正方向；沒有問 advisor）：
+  - 一開始沿用 Haiku 的文字。那些限制是依 Haiku 5.5 xHigh 的低分寫的（AutomationBench 1.5 6.0、Terminal-Bench 4.1 28.8、AA-Omniscience 33.8），Sonnet 5.6 high 是 46.0、57.1、70.6，理由不再成立。
+  - 拿掉「brief 給齊所有輸入」：Sonnet 可以自己在 repo 裡找資料。驗收由「腳本」放寬為「測試、build 或腳本」。加入不 merge 的程式碼（重現腳本、資料腳本、一次性工具）。
+  - 不接要 merge 的實作：主代理原本提議讓 Sonnet 接設計已定的中小型實作，並在 Opus 列的「其他要 merge 的程式碼自己寫」後面加「或交給 Sonnet」。使用者否決：不要為了一列去補另一列，Opus 列不受 Sonnet 影響。所以 Opus 列不動，由 Sonnet 列避開它的範圍。
+  - 載入 `delegate-codex` 時，Sol 的列也有不 merge 的後端工作，兩列重疊，由主代理選。
+- **分數**：文末 2026-12-22 快照。Sonnet 5.6 high 的 Frontier Code 2.0（49.5）高於 Opus 5.5 high（36.3）和 Fable medium（38.8），低於 Opus 5.6 high（55.7）；每題成本是 Opus 5.6 high 的 46% 到 65%（四個來源），ARC-AGI 2 是 84%。11/24「Sonnet 不進名冊」依據的是 Sonnet 5.5 的分數與成本，由這次決定取代。
+- **Opus 的 effort 維持 `high`**：medium 的 Frontier Code 2.0（56.0）與 high 相當，Terminal-Bench 4.1 少 1.5，成本少 6% 到 26%；但 Terminal-Bench-Science 少 9.5（62.4 對 71.9）。
 - **實測**（同日，Opus 5.6 主代理）：Agent tool 的 `model: sonnet`、`model: opus` 加 `effort: high` 各跑一次，子代理回報的模型 ID 是 `claude-sonnet-5-6`、`claude-opus-5-6`。只確認別名指向的版本，沒有測實際委派的品質。
-- **何時重新考慮**：拿到 5.6 的分數與成本時，重新比較 Sonnet high 與 Opus high，並檢查 Sonnet 列的限制與兩者的 effort。
+- **何時重新考慮**：Sonnet 的產出常需要主代理重做時收窄；Claude 額度吃緊時，先重新比較 Opus 5.6 的 medium。
 
 ## 成本原則
 - 訂閱 Claude、GPT、Gemini，不付 API 費用，所以成本看**額度**、不看價格。
@@ -177,7 +182,7 @@
 
 ## effort 的選法
 - 優先用供應商推薦的預設值，或 Quality vs Cost 圖上性價比突出的選項。
-- 名冊每個模型只列一個 effort（2026-11-19）：Sol、Astra、Carbon、Neon、Fable 用 medium，Opus 用 high。快照只有這 6 個組合的分數。2026-12-20 加入的 Helium 也用 medium，沒有分數。2026-12-10 加入 Haiku xHigh：Haiku high（20.7 分、成本 27.7）比 xHigh 只省 17% 成本，分數卻低 34%。2026-12-22 Haiku 換成 Sonnet 5.6 high，effort 由使用者指定，沒有分數。
+- 名冊每個模型只列一個 effort（2026-11-19）：Sol、Astra、Carbon、Neon、Fable 用 medium，Opus 用 high。快照只有這 6 個組合的分數。2026-12-20 加入的 Helium 也用 medium，沒有分數。2026-12-10 加入 Haiku xHigh：Haiku high（20.7 分、成本 27.7）比 xHigh 只省 17% 成本，分數卻低 34%。2026-12-22 Haiku 換成 Sonnet 5.6 high，effort 由使用者指定；分數見文末 2026-12-22 快照。
 - **skill 不再有升 effort 的選項**（2026-11-19，使用者決定）：完全不用 Sol high，其他模型也只用名冊上的 effort。結果未通過驗收時先釐清 brief，仍不行就由主代理接手。
 
 ## 委派規則的決定
@@ -257,10 +262,36 @@
 - Helium（2026-12-20 加入，ID 已跑通）：影音判斷與效能優化的品質、額度消耗，都未實測。便宜的試法是用委派紀錄裡的一個媒體判斷任務讓 Helium 重跑，和 Neon 或 Argon 當時的結果比對。
 - Sol medium 審查大型或高風險 diff 的品質未實測；GPT-6.2 Sol high 沒有分數。
 - GPT-6.3 Astra（2026-12-14 開放實作，12/15 ID 跑通）：建置與遷移的產出能 merge 的比例、Sol 審查的發現數、額度消耗。消耗過高時退回只當 advisor。
-- Sonnet 5.6 high（2026-12-22 取代 Haiku xHigh）：是否真的接到機械性與大量處理的工作、腳本驗收的通過率、主代理接手重做的比例、額度消耗。品質不足時退回 Opus high。
+- Sonnet 5.6 high（2026-12-22 取代 Haiku xHigh）：是否真的接到機械性、大量處理與不 merge 的程式碼、驗收的通過率、主代理接手重做的比例、額度消耗。品質不足時退回 Opus high。
 - Opus 5.6（2026-12-22）：是否仍容易擴大範圍（Opus 列的 brief 提醒來自對 5.5 的回饋）；`high` 是否仍是合適的 effort。
 - 機械性任務改派 Opus high 後（2026-12-10 已改派 Haiku）：主代理確實有委派（11/23 那週 Opus 26 份輸出），但內容多是依來源寫作，不是機械性編輯。Claude 額度是否因此吃緊未知；codex 空輸出在 11/24 之後只再出現 2 份，觀察期只有 5 天。Claude 額度吃緊時，重新比較成本較低的 Sonnet high。
 - 11/29 加入的規則尚未實測：批次是否先試跑並在額度錯誤時停送、`outcomes.md` 是否有寫、Agent tool worker 是否自己存報告、Sol 審查開頭的工具失敗聲明是否減少。
+
+## 分數快照（2026-12-22，10 個 benchmark，7 個 Claude 組合）
+來源：[Frontier-Model-Doh-Choo-choo](https://yuanaruru.com/Frontier-Model-Doh-Choo-choo/) 的 `data/` JSON，資料版本 `sha256:eb3279d3…`。GDP.pdf 是 v1.1，與下方舊快照的分數不能直接比較。
+
+| Benchmark | Haiku 5.5 · xHigh | Sonnet 5.6 · medium | Sonnet 5.6 · high | Opus 5.6 · medium | Opus 5.6 · high | Opus 5.5 · high | Fable 5.2 · medium |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AA-Briefcase | 51.4 | 49.4 | 53.2 | 55.8 | 57.4 | 58.9 | 61.0 |
+| AA-Omniscience | 33.8 | 69.7 | 70.6 | 74.2 | 74.9 | 64.8 | 77.0 |
+| ARC-AGI 2 | 61.3 | 84.6 | 92.1 | 92.5 | 93.3 | 93.3 | 89.6 |
+| AutomationBench 1.5 | 6.0 | 42.0 | 46.0 | 55.0 | 59.0 | 14.0 | 28.0 |
+| Frontier Code 2.0 | 22.9 | 46.6 | 49.5 | 56.0 | 55.7 | 36.3 | 38.8 |
+| GDP.pdf | 33.6 | 40.2 | 38.8 | 41.0 | 42.2 | 38.0 | 40.4 |
+| GDPval-AA | 51.2 | 55.5 | 60.4 | 57.8 | 59.1 | 60.5 | 54.8 |
+| HLE-Diamond | 28.8 | 53.8 | 60.5 | 70.9 | 73.4 | 55.6 | 66.3 |
+| Terminal-Bench 4.1 | 28.8 | 52.0 | 57.1 | 66.2 | 67.7 | 56.1 | 54.5 |
+| Terminal-Bench-Science 0.1 | 18.1 | 43.3 | 55.2 | 62.4 | 71.9 | 49.0 | 60.5 |
+
+### 每題成本（美元，2026-12-22）
+API 價格，只能粗略推估訂閱額度。Vals Index 沒有 medium 的成本：Sonnet 5.6 high 6.10、Opus 5.6 high 10.98。
+
+| 來源 | Haiku 5.5 · xHigh | Sonnet 5.6 · medium | Sonnet 5.6 · high | Opus 5.6 · medium | Opus 5.6 · high | Opus 5.5 · high | Fable 5.2 · medium |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AA Intelligence Index | 1.33 | 0.74 | 1.42 | 1.62 | 2.20 | 4.17 | 4.61 |
+| ARC-AGI 2 | 0.08 | 0.15 | 0.20 | 0.22 | 0.23 | 0.41 | 0.63 |
+| Frontier Code 2.0 | 0.23 | 0.59 | 0.96 | 1.35 | 1.82 | 2.42 | 3.10 |
+| AutomationBench 1.5 | 0.04 | 0.37 | 0.45 | 0.91 | 0.97 | 0.91 | 1.83 |
 
 ## 分數快照（2026-12-10，使用者提供，12 個 benchmark，4 個 Claude 組合）
 

@@ -12,7 +12,7 @@ This roster is for a Claude Fable 5.2 or Claude Opus 5.6 main agent. If you are 
 | Model ID | Effort | Task fit |
 | --- | --- | --- |
 | Agent tool `opus` | `high` | Merge-bound code too large for your context; when you are Fable, also meticulous, verifiable work where a missed detail is costly. Write other merge-bound code yourself. State the scope limit in the brief: Opus tends to widen the scope. |
-| Agent tool `sonnet` | `high` | Mechanical edits: renames, format conversion, boilerplate, tests that follow examples. Bulk text or data passes. Only when the brief gives every input and a script checks the result. |
+| Agent tool `sonnet` | `high` | Mechanical edits: renames, format conversion, boilerplate, tests that follow examples. Bulk text or data passes. Code that will not be merged: repro scripts, data scripts, one-off tools. Only when a test, build, or script can check the result. |
 
 ## Advisors
 

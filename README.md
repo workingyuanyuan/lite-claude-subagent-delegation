@@ -125,7 +125,7 @@ Before delivering a design or merge-bound code, and whenever delegating would sa
 | 模型 | effort | 適用工作 |
 | --- | --- | --- |
 | Opus（Agent tool） | `high` | 要 merge 但大到會吃滿主代理 context 的程式碼；Fable 主代理另加漏掉細節代價高、可驗證的細緻工作。其餘要 merge 的程式碼由主代理自己寫。brief 要寫明範圍上限 |
-| Sonnet（Agent tool） | `high` | 機械性編輯、大量文字或資料處理；只在 brief 給齊輸入、腳本能驗收時 |
+| Sonnet（Agent tool） | `high` | 機械性編輯、大量文字或資料處理、不 merge 的程式碼（重現腳本、資料腳本、一次性工具）；只在測試、build 或腳本能驗收時 |
 
 `delegate-codex`：
 
