@@ -4,12 +4,12 @@
 
 ## 適用範圍
 - harness：Claude Code；主代理是 Claude Fable 5.2 或 Claude Opus 5.6，使用者每個 session 擇一。
-- 一個 harness 一個 repo（Codex 版：`lite-codex-subagent-delegation`）。repo 內以主代理模型命名版本資料夾（2026-12-22 起只取 Opus 的版本，例如 `opus-5-6`，仍支援 Fable 主代理）；支援的主代理有異動時另開資料夾，舊資料夾原樣保留，當作 skill 模型異動的紀錄。前一版是 `claude-fable-5-2-opus-5-5/`（Fable 5.2 或 Opus 5.5 主代理），更早是 `claude-opus-5-5/`（只支援 Opus 5.5 主代理）。這份檔案從前一版複製後續寫：12/20 以前的段落講的 Opus 是 5.5、Haiku 是 5.5。
+- 一個 harness 一個 repo（Codex 版：`lite-codex-subagent-delegation`）。repo 內以主代理模型命名版本資料夾（2026-12-22 起只取 Opus 的版本，例如 `claude-opus-5-6`，仍支援 Fable 主代理）；支援的主代理有異動時另開資料夾，舊資料夾原樣保留，當作 skill 模型異動的紀錄。前一版是 `claude-fable-5-2-opus-5-5/`（Fable 5.2 或 Opus 5.5 主代理），更早是 `claude-opus-5-5/`（只支援 Opus 5.5 主代理）。這份檔案從前一版複製後續寫：12/20 以前的段落講的 Opus 是 5.5、Haiku 是 5.5。
 - 主 skill `delegate` 只用 Claude Code 的 Agent tool，名冊只有 subagents。Codex CLI 與 `agy` 的 subagents 放在附加 skill `delegate-codex`、`delegate-agy`，三個 harness 的 advisor 放在 `advisor-codex`、`advisor-agy`、`advisor-claude`，都只由使用者觸發，見「與其他 harness 解耦」「角色解耦與離席模式」。下文的名冊決定涵蓋六個 skill 的所有列；12/14 以前的段落寫的是當時的配置（advisor 在主 skill 和 `delegate-*` 的列裡，搭建前的分歧由使用者決定）。
 - 這份檔案放在版本資料夾根目錄，不在 `skills/` 裡，安裝時不會被複製進 skill。
 
 ## 換成 Opus 5.6，Haiku 換成 Sonnet 5.6 high（2026-12-22）
-- **決定（使用者）**：另開版本，資料夾名稱只取 `opus-5-6`；Opus 5.5 全部換成 Opus 5.6（主代理、subagent、Fable 主代理的 advisor）；Haiku 5.5 xHigh 那一列換成 Sonnet 5.6 high。使用者沒有說明理由，也沒有問 advisor。
+- **決定（使用者）**：另開版本，資料夾名稱只取 `claude-opus-5-6`；Opus 5.5 全部換成 Opus 5.6（主代理、subagent、Fable 主代理的 advisor）；Haiku 5.5 xHigh 那一列換成 Sonnet 5.6 high。使用者沒有說明理由，也沒有問 advisor。
 - **改動**：主 skill 的主代理名稱，以及 `haiku`／`xhigh` 改成 `sonnet`／`high`。其他五個 skill 沒有寫 Claude 的版本號，內容不變。Opus 的 effort 維持 `high`。
 - **Sonnet 列放寬**（同日，看過文末 2026-12-22 快照後，主代理提案，使用者修正方向；沒有問 advisor）：
   - 一開始沿用 Haiku 的文字。那些限制是依 Haiku 5.5 xHigh 的低分寫的（AutomationBench 1.5 6.0、Terminal-Bench 4.1 28.8、AA-Omniscience 33.8），Sonnet 5.6 high 是 46.0、57.1、70.6，理由不再成立。
