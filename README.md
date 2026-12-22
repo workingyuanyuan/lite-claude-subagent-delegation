@@ -1,6 +1,6 @@
 # Claude Subagent Delegation
 
-讓 Claude Code 主代理透過 `CLAUDE.md` 的一句提示讀取個人全域 skill，主動把任務委派給內建 Agent tool 的子代理（Opus、Haiku）。只在能省下主代理 context 或提升品質、且驗證成本低於自己做時委派。
+讓 Claude Code 主代理透過 `CLAUDE.md` 的一句提示讀取個人全域 skill，主動把任務委派給內建 Agent tool 的子代理（Opus、Sonnet）。只在能省下主代理 context 或提升品質、且驗證成本低於自己做時委派。
 
 主 skill `delegate` 只用 Claude Code 自己的工具，不依賴其他 harness，名冊裡只有 subagents。其餘由使用者在 session 中輸入附加 skill 的指令開放，主代理無法自行載入。附加 skill 依 harness 和角色各一個：
 
@@ -12,12 +12,12 @@
 
 Advisor 平常在搭建前給第二意見，分歧由使用者決定。使用者說自己不在電腦前或要去睡了，主代理才進入離席模式：不再停下來問使用者，有問題改問 advisor，代替使用者決定，把任務做完。
 
-版本資料夾以支援的主代理模型命名。`claude-fable-5-2-opus-5-5` 是目前的版本：主代理可以是 Claude Fable 5.2 或 Claude Opus 5.5，每個 session 擇一，兩者共用同一份 skill。`claude-opus-5-5` 是只支援 Opus 5.5 主代理的前一版，原樣保留當紀錄。Codex 版見 [lite-codex-subagent-delegation](https://github.com/workingyuanyuan/lite-codex-subagent-delegation)，Antigravity 版見 [lite-agy-subagent-delegation](https://github.com/workingyuanyuan/lite-agy-subagent-delegation)。
+版本資料夾以主代理模型命名。`opus-5-6` 是目前的版本：主代理可以是 Claude Fable 5.2 或 Claude Opus 5.6，每個 session 擇一，兩者共用同一份 skill。舊版原樣保留當紀錄：`claude-fable-5-2-opus-5-5`（Fable 5.2 或 Opus 5.5 主代理）與 `claude-opus-5-5`（只支援 Opus 5.5 主代理）。Codex 版見 [lite-codex-subagent-delegation](https://github.com/workingyuanyuan/lite-codex-subagent-delegation)，Antigravity 版見 [lite-agy-subagent-delegation](https://github.com/workingyuanyuan/lite-agy-subagent-delegation)。
 
 ## 檔案
 
 ```text
-claude-fable-5-2-opus-5-5/      目前的版本
+opus-5-6/                       目前的版本（Fable 5.2 或 Opus 5.6 主代理）
   CLAUDE.md
   MODEL-SELECTION.md
   skills/
@@ -33,14 +33,15 @@ claude-fable-5-2-opus-5-5/      目前的版本
       SKILL.md
     advisor-claude/             附加 skill：Agent tool 的 advisor
       SKILL.md
-claude-opus-5-5/                前一版（只支援 Opus 5.5 主代理）
+claude-fable-5-2-opus-5-5/      前一版（Fable 5.2 或 Opus 5.5 主代理）
+claude-opus-5-5/                更早的版本（只支援 Opus 5.5 主代理）
 ```
 
-- [CLAUDE.md](claude-fable-5-2-opus-5-5/CLAUDE.md)：加入個人全域指令的英文入口句。
-- [delegate/SKILL.md](claude-fable-5-2-opus-5-5/skills/delegate/SKILL.md)：英文委派策略、advisor 與離席模式的規則、brief 與驗收規則、Agent tool 的呼叫方式。
-- [delegate-codex/SKILL.md](claude-fable-5-2-opus-5-5/skills/delegate-codex/SKILL.md)、[delegate-agy/SKILL.md](claude-fable-5-2-opus-5-5/skills/delegate-agy/SKILL.md)：subagents 的名冊列與 CLI 呼叫方式，其餘規則沿用 `delegate`。
-- [advisor-codex/SKILL.md](claude-fable-5-2-opus-5-5/skills/advisor-codex/SKILL.md)、[advisor-agy/SKILL.md](claude-fable-5-2-opus-5-5/skills/advisor-agy/SKILL.md)、[advisor-claude/SKILL.md](claude-fable-5-2-opus-5-5/skills/advisor-claude/SKILL.md)：advisor 的名冊列與唯讀的呼叫方式，規則在 `delegate` 的 Advisors 與 Away mode 兩節。
-- [MODEL-SELECTION.md](claude-fable-5-2-opus-5-5/MODEL-SELECTION.md)：選模型的依據、實測紀錄與分數快照。只在升級 skill 時讀，不安裝。
+- [CLAUDE.md](opus-5-6/CLAUDE.md)：加入個人全域指令的英文入口句。
+- [delegate/SKILL.md](opus-5-6/skills/delegate/SKILL.md)：英文委派策略、advisor 與離席模式的規則、brief 與驗收規則、Agent tool 的呼叫方式。
+- [delegate-codex/SKILL.md](opus-5-6/skills/delegate-codex/SKILL.md)、[delegate-agy/SKILL.md](opus-5-6/skills/delegate-agy/SKILL.md)：subagents 的名冊列與 CLI 呼叫方式，其餘規則沿用 `delegate`。
+- [advisor-codex/SKILL.md](opus-5-6/skills/advisor-codex/SKILL.md)、[advisor-agy/SKILL.md](opus-5-6/skills/advisor-agy/SKILL.md)、[advisor-claude/SKILL.md](opus-5-6/skills/advisor-claude/SKILL.md)：advisor 的名冊列與唯讀的呼叫方式，規則在 `delegate` 的 Advisors 與 Away mode 兩節。
+- [MODEL-SELECTION.md](opus-5-6/MODEL-SELECTION.md)：選模型的依據、實測紀錄與分數快照。只在升級 skill 時讀，不安裝。
 
 ## 前置需求
 
@@ -52,7 +53,7 @@ claude-opus-5-5/                前一版（只支援 Opus 5.5 主代理）
 
 ### 1. 複製 skill 資料夾
 
-將 `claude-fable-5-2-opus-5-5/skills/delegate` 整個資料夾複製到個人技能目錄；要用哪個附加 skill，就一併複製它的資料夾（`delegate-codex`、`delegate-agy`、`advisor-codex`、`advisor-agy`、`advisor-claude`）：
+將 `opus-5-6/skills/delegate` 整個資料夾複製到個人技能目錄；要用哪個附加 skill，就一併複製它的資料夾（`delegate-codex`、`delegate-agy`、`advisor-codex`、`advisor-agy`、`advisor-claude`）：
 
 | 系統 | 個人技能目錄 |
 | --- | --- |
@@ -124,7 +125,7 @@ Before delivering a design or merge-bound code, and whenever delegating would sa
 | 模型 | effort | 適用工作 |
 | --- | --- | --- |
 | Opus（Agent tool） | `high` | 要 merge 但大到會吃滿主代理 context 的程式碼；Fable 主代理另加漏掉細節代價高、可驗證的細緻工作。其餘要 merge 的程式碼由主代理自己寫。brief 要寫明範圍上限 |
-| Haiku（Agent tool） | `xhigh` | 機械性編輯、大量文字或資料處理；只在 brief 給齊輸入、腳本能驗收時 |
+| Sonnet（Agent tool） | `high` | 機械性編輯、大量文字或資料處理；只在 brief 給齊輸入、腳本能驗收時 |
 
 `delegate-codex`：
 
