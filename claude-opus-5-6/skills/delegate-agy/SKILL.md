@@ -8,12 +8,10 @@ Load the delegate skill if you have not, and add this row to its roster.
 
 | Model ID | Effort | Task fit |
 | --- | --- | --- |
-| `gemini-helium-medium` | in ID | Audio or video judgment: pacing, audio–picture sync, defects, non-speech sound, rating against a spec. Performance and size optimization. |
+| `gemini-helium-medium` | in ID | Audio or video judgment: pacing, audio–picture sync, defects, non-speech sound, rating against a spec. |
 
 ## Run
 
 Write the command in the syntax of the shell you are running (bash or PowerShell):
 
 `agy --model <model> --dangerously-skip-permissions --disable-slash-commands --print-timeout 20m -p <brief text>`, stdin closed (`</dev/null` in bash), stdout and stderr to `<out>`. Use `run_in_background` for long runs. An empty `<out>` means the run failed.
-
-An optimization run can take hours: give it its own git worktree, use `--print-timeout 0` (no limit), and start it detached so it outlives the background-command time limit.

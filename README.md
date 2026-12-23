@@ -138,14 +138,14 @@ Before delivering a design or merge-bound code, and whenever delegating would sa
 
 | 模型 | effort | 適用工作 |
 | --- | --- | --- |
-| `gemini-helium-medium` | ID 內 | 影音判斷；效能與體積優化 |
+| `gemini-helium-medium` | ID 內 | 影音判斷 |
 
 Advisor（各由一個附加 skill 提供，只回答問題，不接實作）：
 
 | 附加 skill | 模型 | effort | 適用工作 |
 | --- | --- | --- | --- |
 | `advisor-codex` | `gpt-6.3-astra` | `medium` | Advisor；另加動手前的根因假設 |
-| `advisor-agy` | `gemini-4-neon-medium` | ID 內 | Advisor |
+| `advisor-agy` | `gemini-4-neon-medium` | ID 內 | Advisor；另加效能與體積優化的建議 |
 | `advisor-claude` | Fable（Agent tool，Opus 主代理時） | `medium` | Advisor；另加卡關時的出路、替代方案，以及程式碼已經夠好時放行或再迭代的判斷 |
 | `advisor-claude` | Opus（Agent tool，Fable 主代理時） | `high` | Advisor；另加檢查計畫或成果漏掉的細節 |
 
